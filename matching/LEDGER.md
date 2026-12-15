@@ -78,6 +78,12 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   (`rewriteCfEmails`), the page title "The Pointe" (live: "The Pointe - The
   Pointe"), the favicon from live's own w:96 and w:192 renditions (100×100 and
   134×134).
+- [repair] the spaces around the FIT Health Club link (`#page-block-6`, slots
+  `s4.t0` to `s4.t2`): a Prismic paragraph keeps no edge space, so the run read
+  "state-of-the-artFIT Health Clubwith". The template now holds the two spaces
+  outside the tokens, as live's markup has them. Every other slot whose live
+  text ends in a space sits before a `<br>`, where the space does not render
+  (checked against the capture slot by slot, 12-15).
 - [deviation] restored live's two phone swaps (`data-swaps-600-media`, the
   only two in the capture), which the freeze had dropped and the desktop-width
   capture never fetched. At ≤600px live draws the hero (`#page-block-0`, slot

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_SLOTS, type SlotValue } from "./substitute";
+import template from "./frozen/home.html?raw";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
 
@@ -67,6 +68,24 @@ describe("styleTag", () => {
       expect(out).not.toContain("role=");
       expect(out).not.toContain("⟦");
     });
+  });
+});
+
+describe("the frozen template", () => {
+  it("keeps live's spaces around the FIT Health Club link, which no slot can hold", () => {
+    const out = substitute(
+      template,
+      new Map([
+        ["s4.t0", { text: "a state-of-the-art" }],
+        ["s4.t1", { text: "FIT Health Club" }],
+        ["s4.t2", { text: "with locker rooms." }],
+      ]),
+    );
+    const doc = new DOMParser().parseFromString(out, "text/html");
+    const link = doc.querySelector('a[href="https://www.tbpfit.com/"]')!;
+    expect(link.parentElement!.textContent).toContain(
+      "a state-of-the-art FIT Health Club with locker rooms.",
+    );
   });
 });
 
