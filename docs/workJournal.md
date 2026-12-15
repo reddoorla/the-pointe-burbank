@@ -809,3 +809,40 @@ Usage: $8.70, 739/71824 tokens, 22114448/447544 cache, rate limit allowed (sessi
 **Review, three rounds, Opus.** Round 1 (two reviewers) was dirty: the "never blocks" finding above, and an unfilled proof table in the PR body, which a concurrent edit had just filled. Round 2 (one reviewer, on the fix) was dirty: the journal pointed at warning-version runs the body did not list yet. Its minors were folded in: a timeout for the check step, and hedged wording on what turns the job red and on Renovate. Round 3 (one reviewer, on the round-2 fix) was clean. Its three wording minors were folded in: a continued step's conclusion reads success, so "a failed step" was wrong, the timeout meant is the job's, and the exit code in the annotation is N, not 1.
 
 Usage: $8.15, 7516/47861 tokens, 24232386/361003 cache, rate limit allowed (session_013FT5PEB99BvUF36zE3FyjE, at 1:51pm PT; it also ran #2319's sixth round and landing)
+
+---
+
+## 2026-12-15 — The Pointe is live's own Blux page, frozen, with every text and image a Prismic slot (P1-145; #4 `ee5d8fc`, #5 `65b42ef`)
+
+On 12-14 the operator decided to serve every Worthe site as its live Blux page's own captured markup and stylesheet. This site followed the Tower, `reddoorla/the-tower-burbank` at `2cfdd12`. It copied the Tower's pipeline: the template, `substitute`/`enhance`, the seed and the matching harness. One `frozen_page` document `home` holds 153 slots, seeded into the Migration release and published by the operator. The Burbank Incentives PDF is re-hosted in Prismic. There is no request to Blux, its CDNs, Typekit or Google Maps; the map is MapLibre on OpenFreeMap.
+
+**Beliefs corrected on contact.**
+
+- Pushing the `page` model with a `uid` did not fix `/contact` answering 500. Prismic's Content API knows a type's fields only once a document of that type is published, and this repository has no `page` document (the Tower has one). So `getByUID("page", …)` threw `ParsingError` "unexpected field 'my.page.uid'". `loadPage` now answers 404 for exactly that error.
+- The phone-photo swap test looked for live's file names in the served URLs. Prismic names an uploaded asset after its title, so it could never pass, published release or not. It now compares the published slots' URLs, and the seed's unit test pins which files those slots hold.
+
+**Changes to live's page, each measured** (`matching/LEDGER.md` tags each one: `[patch]`, `[repair]`, `[deviation]` or `[a11y]`). Beyond the map, fonts, alt text, in-page nav and the overrunning headings, these were found in review:
+
+- Live's phone-width photos for the hero and lobby, which the freeze had lost.
+- Blux's `data-media-padding` on the LEED badge and the wordmark: 108×68 inside 108×108, as on live.
+- The open mobile menu's links as full-width tap targets.
+- The FIT Health Club link's spaces.
+- `/privacy`'s heading clear of the fixed nav.
+
+**Model delivery.** #4 pushed the starter's models. Its dry run listed 24 DELETES lines, 19 on `page` and one each on five slices (accordion, hero, lead_text, rich_text and text_columns); no document held data under them, and the operator said yes. It landed with CI red, on the belief that only the model push could fix the missing `uid`. That belief was wrong (the first correction above): the push was needed for the `frozen_page` type and the starter's models, not for the 404s, which came back only with `loadPage`'s change.
+
+**P5, on the production build of `65b42ef`:**
+
+- axe: 0 serious or critical issues on `/` and `/privacy` at 1440, 1280, 900 and 390. One moderate `heading-order` finding on `/`, which is live's markup.
+- No sideways scroll from 320 to 1440 (live overflows at 320 and 330, content 335px wide).
+- Lighthouse mobile, medians of 3, `*/.netlify/scripts/*` blocked, build vs live: Performance 98/86, Accessibility 98/83, Best practices 100/96. SEO is 58/92 because of `is-crawlable` (the netlify.app host's noindex); without it, 88/88. One build run failed with `NO_NAVSTART` and was re-run.
+- Matching gate: 51 of 56 regions pass. The two floors are in the LEDGER.
+- Editor proof: a release changed the hero headline, the operator published it, the change showed on the site (1:09pm PT), and a revert release was staged for the operator to publish.
+
+**Left for the client or the operator** (`docs/launch-handoff.md`, and #5's body):
+
+- Four background slots that also hold text carry `role="img"` (WebKit not checked).
+- The phone photos' alt text is not read out.
+- An editor starting `s4.t2` with a comma would read "Club , with", because the FIT link's spaces live in the template, as on live (the operator: keep them there).
+
+**Not run.** Two mutations, putting a Blux CDN URL in the build and restoring `/contact`, were refused by the session's permission check. The tests that guard them are green.

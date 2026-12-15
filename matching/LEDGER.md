@@ -23,7 +23,7 @@ each kept one re-measured on the Pointe; the patches below are the only places
 the page is meant to differ from live. Probes are local production builds
 against https://www.thepointeburbank.com/ the same hour, in Chromium.
 
-- [patch] the map (`#burbank_map`, band 11) — drawn with MapLibre from the 8 KML
+- [patch] the map (`#burbank_map`, band 14) — drawn with MapLibre from the 8 KML
   layers (376 placemarks), the same Google My Map as the Tower's: the GeoJSON
   regenerated from this capture by `scripts/kmz-to-geojson.mjs` is byte-identical
   to the Tower's `static/maps/burbank/`. The Pointe is the highlighted placemark
@@ -118,3 +118,9 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   original and 500 on the rendition, so live shows nothing either).
 - [deviation] the Burbank Incentives PDF is re-hosted in Prismic (slot `s9.i2`,
   sha256 `0c26c407…`, 242,875 bytes), not linked on Blux's CDN.
+
+## 2026-12-15, the P5 gate on the merged build (P1-145, `main` at `65b42ef`)
+
+- [instrument] 2026-12-15 — the P5 gate ran with `"scrollPageTime": 250`. The header reads `page-diff — FAIL  (threshold=0.1, scroll-page-time=250ms x 80 steps)`. The run was `p5prod`, with page-diff from `reddoorla/claude-skills@c3a80da` and its own Playwright (1.62.1) swapped for the container's 1.63.0, because the pinned one wanted a browser build that isn't installed. `MATCH_CAND` was `https://the-pointe-burbank.netlify.app`, the production build of `65b42ef` (the brief's "final preview"), and the reference was `https://www.thepointeburbank.com`. 51 of 56 regions pass (14 regions × 4 widths at 1440, 900, 834 and 390; blocks 0 and 4 are not separate regions); the five that fail are the two floors below.
+- [floor] `page-block-14` (band 14: the Burbank Portfolio map, its tabs and the property cards). mm 15.3%, 13.1%, 13.6% and 10.0% at 1440, 900, 834 and 390. The difference is the map canvas and the three inactive tabs' colour. The canvas: this build draws OpenFreeMap tiles with the portfolio's pins (the map [patch] above), while live's retired Google `KmlLayer` draws an empty, zoomed-out coastal view. The tabs: they are `#52667e` here and `#919fad` on live (the map-legend chips [a11y] line above). The seven property cards below match.
+- [floor] `page-block-8` at 390 only (the gallery). mm 13.5%, dE 9.0. Same photo, same crop. At 390, live serves a 400px rendition (`d3syaxnfm3oj0e…/w:400/…`), which looks soft; this build serves the Prismic original, which looks sharp. It passes at 1440, 900 and 834 (mm ≤ 5.0%).
