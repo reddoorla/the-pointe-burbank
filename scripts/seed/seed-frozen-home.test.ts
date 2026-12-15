@@ -73,12 +73,18 @@ const liveText = new JSDOM(
 const BROKEN_ON_LIVE = new Set(["s7.i1", "h.i6", "h.i7"]);
 
 describe("seed-frozen-home: the slots", () => {
-  it("binds live's phone-width lobby photo (h.i4m) to its own original", () => {
-    expect(template).toContain(
-      "@media (max-width:600px){#page-block-4{background-image:url(⟦i:h.i4m⟧),url(⟦i:h.i4⟧)!important}}",
-    );
-    const slot = slots.find((s) => s.key === "h.i4m")!;
-    expect(slot.image.url).toContain("7de92bb7-f4d8-4464-9317-5a8b0965ffed.jpg");
+  it("binds live's two phone-width photos (h.i2m, h.i4m) to their own originals", () => {
+    for (const [key, block, prop, file] of [
+      ["h.i2m", "page-block-0", "--rd-hero-m", "d773b6b0-9be8-43b7-9d04-7ac656f3b2c9.jpg"],
+      ["h.i4m", "page-block-4", "--rd-lobby-m", "7de92bb7-f4d8-4464-9317-5a8b0965ffed.jpg"],
+    ]) {
+      expect(template).toMatch(
+        new RegExp(`id="${block}"[^>]*style="[^"]*${prop}:url\\(⟦i:${key.replace(".", "\\.")}⟧\\)`),
+      );
+      const slot = slots.find((s) => s.key === key)!;
+      expect(slot.image.url, key).toContain(file);
+      expect(slot.image.alt, key).toBeTruthy();
+    }
   });
 
   it("has exactly one slot per template token, in page order", () => {
@@ -136,7 +142,8 @@ describe("seed-frozen-home: the slots", () => {
       const file = (poc.get(s.key)?.file ?? EXTRA_IMAGE_SLOTS[s.key]) as string;
       const entry = altText[file];
       expect(entry, `alt-text.json has ${file}`).toBeDefined();
-      if (s.image.alt) expect(s.image.alt).toBe(entry!.alt);
+      // Exact: an empty alt is only ever an entry marked decorative.
+      expect(s.image.alt ?? "", file).toBe(entry!.decorative ? "" : entry!.alt);
     }
     const named = slots.filter((s) => s.image.alt);
     expect(named.length).toBeGreaterThan(30);

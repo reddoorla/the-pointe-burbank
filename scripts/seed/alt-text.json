@@ -333,5 +333,12 @@
     "decorative": false,
     "clientReview": true,
     "note": "Live's portrait crop of the same lobby, shown at 600px and below (slot h.i4m)."
+  },
+  "d773b6b0-9be8-43b7-9d04-7ac656f3b2c9.jpg": {
+    "title": "hero (≤600px)",
+    "alt": "Glass office facade seen from below, a column of lighter windows running up its right edge to a pale sky",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Live's phone-width hero, shown at 600px and below in place of Pointe-Web-7.jpg (slot h.i2m)."
   }
 }

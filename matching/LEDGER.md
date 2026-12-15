@@ -78,11 +78,17 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   (`rewriteCfEmails`), the page title "The Pointe" (live: "The Pointe - The
   Pointe"), the favicon from live's own w:96 and w:192 renditions (100×100 and
   134×134).
-- [deviation] restored live's phone swap for the lobby photo (`#page-block-4`,
-  slot `h.i4m`): at ≤600px live replaces `8fc9d04c…png` with the portrait crop
-  `7de92bb7…jpg` (`data-swaps-600-media`), which the freeze had dropped and the
-  desktop-width capture never fetched. A media rule in the template draws
-  `h.i4m` over `h.i4` (an empty `h.i4m` falls back to `h.i4`).
+- [deviation] restored live's two phone swaps (`data-swaps-600-media`, the
+  only two in the capture), which the freeze had dropped and the desktop-width
+  capture never fetched. At ≤600px live draws the hero (`#page-block-0`, slot
+  `h.i2m`) as `d773b6b0…jpg` in place of `a37733d6…jpg`, and the lobby
+  (`#page-block-4`, slot `h.i4m`) as `7de92bb7…jpg` in place of `8fc9d04c…png`.
+  The template carries each as `--rd-hero-m` / `--rd-lobby-m` on its block, and
+  a media rule in `FROZEN_ENHANCE_CSS` shows it in place of the desktop photo
+  (review round 1: the lobby swap was first a `<style>` element, which kept an
+  imgix `&rect=` as `&amp;rect=` and made phones fetch both photos; the hero
+  swap was missed). An empty slot drops its property, so the desktop photo
+  shows alone.
 - [deviation] the gallery (`page-block-8`) — live's config is `autoplay:0`,
   overlay arrows at every width, speed 500: so here it never advances on its
   own, and its arrows show at every width. The Tower's phone-width arrow hiding

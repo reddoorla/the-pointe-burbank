@@ -111,8 +111,8 @@ export const SELF_HOSTED_FONTS = "/fonts/google/fonts.css";
 /**
  * The template links Google Fonts for Scope One, Montserrat and Martel, with
  * an inline `onload` the site's CSP would refuse. Point the link at the
- * self-hosted copy (static/fonts/google/, the same files the capture fetched)
- * and drop the preload-style attributes, so no request leaves for Google.
+ * self-hosted copy (static/fonts/google/: what Google serves Chromium for
+ * live's link, fetched 2026-12-15, not the capture's older build) and drop the preload-style attributes, so no request leaves for Google.
  * LEDGER "[patch] self-hosted fonts".
  */
 export function selfHostFonts(html: string): string {
@@ -217,6 +217,12 @@ export const FROZEN_ENHANCE_CSS = [
   //    sub-pixel layout (2.95vw was 0.56px over at 702), and is 22px from 772px
   //    up. Sized for that word: a longer one in this slot needs a smaller factor.
   "@media not all and (max-width:700px){#page-block-12-item-0-item-0 .text14{font-size:min(22px,2.85vw)}}",
+  // Live swaps the hero and lobby photos for portrait files at 600px and below
+  // (`data-swaps-600-media`; LEDGER "phone swaps"). The template puts each
+  // file's URL in `--rd-hero-m` / `--rd-lobby-m` on its block; substitute drops
+  // the property when the slot is empty, so a rule applies only with a file,
+  // and a phone downloads one image, not both.
+  '@media (max-width:600px){#page-block-0[style*="--rd-hero-m"]{background-image:var(--rd-hero-m)!important}#page-block-4[style*="--rd-lobby-m"]{background-image:var(--rd-lobby-m)!important}}',
   // The map's inactive legend chips: live is white on #919fad, 2.70:1, under AA
   // for 14px text. The band set's slate (#52667e, 5.90:1), as the native build
   // had it. The active chip keeps live's #4b4b6e on white. LEDGER "[a11y]".

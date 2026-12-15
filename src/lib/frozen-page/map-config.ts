@@ -35,7 +35,7 @@ export function layersFor(tab: MapTabId): string[] {
   return [...(MAP_TABS.find((t) => t.id === tab)?.layers ?? [])];
 }
 
-/** The names the slice's `highlight` field picks out: a comma-separated list
+/** The names a `highlight` string picks out (frozen-map.ts passes the Pointe's own): a comma-separated list
  *  (e.g. "Pinnacle I, The Pointe"), trimmed and lower-cased so the match
  *  ignores case and surrounding spaces. */
 export function highlightNames(highlight: string): string[] {

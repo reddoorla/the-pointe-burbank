@@ -706,6 +706,15 @@
       "type": "image/jpeg",
       "title": "pointe-placeholder-3 (≤600px)",
       "note": "Added by hand 2026-12-15: live swaps page-block-4's photo for this portrait crop at 600px and below (data-swaps-600-media), and the capture, taken at desktop width, never fetched it."
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/ea3c0e4e-aa87-4d1b-adaa-cb250234ec3c/d773b6b0-9be8-43b7-9d04-7ac656f3b2c9.jpg",
+      "notCommitted": true,
+      "bytes": 2635868,
+      "sha256": "66a718d87755f3ee6c7d29d9ebf738065e23d4b6190f25a36a7235f31ea24006",
+      "type": "image/jpeg",
+      "title": "hero (≤600px)",
+      "note": "Added by hand 2026-12-15 (review round 1): live swaps page-block-0's hero photo for this file at 600px and below (data-swaps-600-media), and the capture, taken at desktop width, never fetched it. 2391×3587."
     }
   ],
   "failed": [

@@ -26,6 +26,16 @@ test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, as
   expect(got).toEqual({ gutter: "auto", lineHeight: "normal", underline: "underline" });
 });
 
+/** Resize, then wait two frames: right after `setViewportSize`, a measurement
+ *  can read a layout part-way through the change (a 320px column at 344px wide
+ *  was read on 12-15), which a visitor never sees. */
+async function resize(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+}
+
 /** How far `selector`'s text runs past its column or the screen, in px. */
 const overrun = (page: Page, selector: string) =>
   page.evaluate((s) => {
@@ -44,7 +54,7 @@ test(
     // Live, 12-15: 16px of sideways scroll at 320, down to 1px at 335.
     await open(page, 320);
     for (let w = 320; w <= 400; w += 5) {
-      await page.setViewportSize({ width: w, height: 900 });
+      await resize(page, w);
       expect(await overrun(page, "#page-block-2 .block-subtitle"), `at ${w}px`).toBeLessThanOrEqual(
         0,
       );
@@ -63,7 +73,7 @@ test(
     // Live, 12-15: 7px past its column at 701, down to 1px at 726.
     await open(page, 780);
     for (let w = 700; w <= 780; w += 2) {
-      await page.setViewportSize({ width: w, height: 900 });
+      await resize(page, w);
       expect(
         await overrun(page, "#page-block-12-item-0-item-0 .text14"),
         `at ${w}px`,
@@ -200,18 +210,22 @@ test("the closed mobile bar's logo sits where live's does", { tag: "@smoke" }, a
 });
 
 test(
-  "the lobby photo swaps to live's portrait crop at 600px and below",
+  "the hero and lobby photos swap to live's phone files at 600px and below",
   { tag: "@smoke" },
   async ({ page }) => {
-    // Live (`data-swaps-600-media`): 7de92bb7…jpg at ≤600px, 8fc9d04c…png above.
-    const first = () =>
-      page.evaluate(
-        () =>
-          getComputedStyle(document.querySelector("#page-block-4")!).backgroundImage.split(",")[0],
-      );
+    // Live (`data-swaps-600-media`), at ≤600px and above:
+    // hero  (#page-block-0) d773b6b0…jpg / a37733d6…jpg;
+    // lobby (#page-block-4) 7de92bb7…jpg / 8fc9d04c…png.
+    const bg = (id: string) =>
+      page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).backgroundImage, id);
     await open(page, 390);
-    expect(await first()).toContain("7de92bb7-f4d8-4464-9317-5a8b0965ffed");
-    await page.setViewportSize({ width: 601, height: 900 });
-    expect(await first()).toContain("8fc9d04c-543a-4ca9-8cf6-18cda24eb711");
+    expect(await bg("#page-block-0")).toContain("d773b6b0-9be8-43b7-9d04-7ac656f3b2c9");
+    expect(await bg("#page-block-4")).toContain("7de92bb7-f4d8-4464-9317-5a8b0965ffed");
+    // One image each, so a phone does not download the desktop photo as well.
+    expect(await bg("#page-block-0")).not.toContain("a37733d6");
+    expect(await bg("#page-block-4")).not.toContain("8fc9d04c");
+    await resize(page, 601);
+    expect(await bg("#page-block-0")).toContain("a37733d6-09cc-4c0c-be9f-e220770f2397");
+    expect(await bg("#page-block-4")).toContain("8fc9d04c-543a-4ca9-8cf6-18cda24eb711");
   },
 );

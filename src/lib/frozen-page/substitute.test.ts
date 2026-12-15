@@ -70,6 +70,34 @@ describe("styleTag", () => {
   });
 });
 
+describe("substitute — alternate image properties", () => {
+  const tpl = `<div id="b" style="color: red;;--rd-lobby-m:url(⟦i:h.i4m⟧);background-image:url(⟦i:h.i4⟧)"></div>`;
+
+  it("keeps the property, with an imgix query intact in the attribute", () => {
+    const out = substitute(
+      tpl,
+      new Map([
+        ["h.i4m", { url: "https://images.prismic.io/m.jpg?auto=format,compress&rect=0,0,400,800" }],
+        ["h.i4", { url: "https://images.prismic.io/big.png" }],
+      ]),
+    );
+    const style = new DOMParser()
+      .parseFromString(out, "text/html")
+      .querySelector("#b")!
+      .getAttribute("style");
+    expect(style).toContain(
+      "--rd-lobby-m:url('https://images.prismic.io/m.jpg?auto=format,compress&rect=0,0,400,800')",
+    );
+  });
+
+  it("drops the property when its slot is empty, so the main image shows alone", () => {
+    const out = substitute(tpl, new Map([["h.i4", { url: "https://images.prismic.io/big.png" }]]));
+    expect(out).not.toContain("--rd-lobby-m");
+    expect(out).toContain("background-image:url('https://images.prismic.io/big.png')");
+    expect(out).not.toContain("⟦");
+  });
+});
+
 describe("substitute — editor-typed URLs", () => {
   const one = (template: string, url: string) =>
     substitute(template, new Map<string, SlotValue>([["k", { url }]]));

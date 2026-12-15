@@ -52,12 +52,17 @@ export const FILM = "the-pointe-film-720.mp4";
 /** The Burbank Incentives band's link (an `<a href>`, so a media URL). */
 /**
  * Image slots the freeze did not have, so the PoC document has none, each with
- * its live file. `h.i4m`: live swaps page-block-4's lobby photo (h.i4) for this
- * portrait crop at 600px and below (`data-swaps-600-media`); the template
- * restores the swap with a media rule.
+ * its live file: live's two phone swaps (`data-swaps-600-media`), which the
+ * desktop-width capture never fetched. At 600px and below live draws
+ * `h.i2m` in place of the hero photo (`h.i2`, page-block-0) and `h.i4m` in
+ * place of the lobby photo (`h.i4`, page-block-4). The template carries each
+ * as a `--rd-*-m` property, read by a media rule in FROZEN_ENHANCE_CSS.
  * @type {Readonly<Record<string, string>>}
  */
-export const EXTRA_IMAGE_SLOTS = { "h.i4m": "7de92bb7-f4d8-4464-9317-5a8b0965ffed.jpg" };
+export const EXTRA_IMAGE_SLOTS = {
+  "h.i2m": "d773b6b0-9be8-43b7-9d04-7ac656f3b2c9.jpg",
+  "h.i4m": "7de92bb7-f4d8-4464-9317-5a8b0965ffed.jpg",
+};
 
 export const PDF_SLOT = "s9.i2";
 /**

@@ -16,6 +16,10 @@ export interface SlotValue {
 const TEXT_RE = /⟦t:([^⟧]+)⟧/g;
 const IMG_URL_RE = /url\(⟦i:([^⟧]+)⟧\)/g;
 const IMG_BARE_RE = /⟦i:([^⟧]+)⟧/g;
+/** A custom property carrying an alternate image (`--rd-lobby-m:url(⟦i:h.i4m⟧);`),
+ *  read by a media rule in FROZEN_ENHANCE_CSS. Kept in the `style` attribute so
+ *  an imgix `&rect=` survives (a `<style>` element would keep `&amp;` literally). */
+const IMG_VAR_RE = /--rd-[\w-]+:url\(⟦i:([^⟧]+)⟧\);?/g;
 /** Any residual token — a render bug if one survives substitution. */
 export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
 
@@ -95,10 +99,15 @@ function cssUrl(url: string | undefined): string {
  * are quoted so query-string commas (`?auto=format,compress`) stay valid.
  */
 export function substitute(template: string, values: Map<string, SlotValue>): string {
-  return annotateAlts(template, values)
-    .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-    .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(cssUrl(values.get(key)?.url))}')`)
-    .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
+  return (
+    annotateAlts(template, values)
+      // An empty alternate drops its declaration, so the media rule (which needs
+      // the property) does not apply and the slot's main image shows alone.
+      .replace(IMG_VAR_RE, (decl, key: string) => (cssUrl(values.get(key)?.url) ? decl : ""))
+      .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
+      .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(cssUrl(values.get(key)?.url))}')`)
+      .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)))
+  );
 }
 
 /**

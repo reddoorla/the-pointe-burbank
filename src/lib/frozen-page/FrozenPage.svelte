@@ -110,8 +110,9 @@
     // its legend chips (frozen-map.ts).
     cleanups.push(hydrateFrozenMap());
 
-    // The amenities slider: the freeze pins it to its first slide; this
-    // rebinds its arrows and auto-advance (carousel.ts).
+    // The gallery slider (page-block-8): the freeze pins it to its first
+    // slide; this rebinds its arrows. Live's autoplay is 0, so it never
+    // advances on its own (carousel.ts).
     cleanups.push(hydrateCarousels());
 
     return () => {

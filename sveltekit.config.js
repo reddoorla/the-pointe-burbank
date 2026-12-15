@@ -195,10 +195,9 @@ const config = {
       // pointed there (src/lib/frozen-page/enhance.ts `selfHostFonts`). Not
       // admitting the host keeps the page from ever calling it.
       "style-src": ["self", "unsafe-inline"],
-      // tiles.openfreemap.org: the burbank_map slice's MapLibre style, its
-      // vector tiles, glyphs and sprites (docs/band-set.md "Swapping the
-      // map's tile style"). No blob: anywhere: the worker is a same-origin
-      // file (setWorkerUrl in BurbankMap/index.svelte).
+      // tiles.openfreemap.org: the frozen page's MapLibre style, its vector
+      // tiles, glyphs and sprites. No blob: anywhere: the worker is a
+      // same-origin file (setWorkerUrl in src/lib/frozen-page/frozen-map.ts).
       "img-src": ["self", "data:", "https://*.prismic.io", "https://tiles.openfreemap.org"],
       // Prismic hosts non-image media (e.g. .mp4 assets) on
       // <repo>.cdn.prismic.io — first-party content, same origin family as
