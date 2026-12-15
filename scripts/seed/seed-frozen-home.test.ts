@@ -143,6 +143,7 @@ describe("seed-frozen-home: the slots", () => {
       const entry = altText[file];
       expect(entry, `alt-text.json has ${file}`).toBeDefined();
       // Exact: an empty alt is only ever an entry marked decorative.
+      if (!entry!.decorative) expect(entry!.alt.trim(), `${file} needs alt text`).not.toBe("");
       expect(s.image.alt ?? "", file).toBe(entry!.decorative ? "" : entry!.alt);
     }
     const named = slots.filter((s) => s.image.alt);
