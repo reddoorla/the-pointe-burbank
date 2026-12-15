@@ -1,0 +1,217 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The frozen home page's repairs to live's layout, checked as rendered
+// (src/lib/frozen-page/enhance.ts FROZEN_ENHANCE_CSS; matching/LEDGER.md has
+// each one's measurement against live). Each assertion is the visible outcome,
+// not the rule's text, so a rule that is present but outranked still fails.
+
+async function open(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto("/");
+}
+
+test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, async ({ page }) => {
+  await open(page, 1280);
+  const got = await page.evaluate(() => {
+    const html = getComputedStyle(document.documentElement);
+    const link = document.querySelector("#page-content a")!;
+    return {
+      gutter: html.scrollbarGutter,
+      lineHeight: html.lineHeight,
+      // Tailwind's preflight sets `a{text-decoration:inherit}`; live's links
+      // keep the browser's underline.
+      underline: getComputedStyle(link).textDecorationLine,
+    };
+  });
+  expect(got).toEqual({ gutter: "auto", lineHeight: "normal", underline: "underline" });
+});
+
+/** How far `selector`'s text runs past its column or the screen, in px. */
+const overrun = (page: Page, selector: string) =>
+  page.evaluate((s) => {
+    const el = document.querySelector(s)!;
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const text = r.getBoundingClientRect();
+    const col = el.closest(".block-content")!.getBoundingClientRect();
+    return Math.max(text.right - col.right, text.right - document.documentElement.clientWidth);
+  }, selector);
+
+test(
+  '"distinguished" fits a phone screen from 320px, and the page never scrolls sideways',
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Live, 12-15: 16px of sideways scroll at 320, down to 1px at 335.
+    await open(page, 320);
+    for (let w = 320; w <= 400; w += 5) {
+      await page.setViewportSize({ width: w, height: 900 });
+      expect(await overrun(page, "#page-block-2 .block-subtitle"), `at ${w}px`).toBeLessThanOrEqual(
+        0,
+      );
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(sideways, `sideways scroll at ${w}px`).toBe(0);
+    }
+  },
+);
+
+test(
+  '"entertainment." stays inside its column from 700 to 780px',
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Live, 12-15: 7px past its column at 701, down to 1px at 726.
+    await open(page, 780);
+    for (let w = 700; w <= 780; w += 2) {
+      await page.setViewportSize({ width: w, height: 900 });
+      expect(
+        await overrun(page, "#page-block-12-item-0-item-0 .text14"),
+        `at ${w}px`,
+      ).toBeLessThanOrEqual(0);
+    }
+  },
+);
+
+test(
+  "the gallery's arrows show at every width, as live's overlay arrows do",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    for (const width of [390, 900, 1280]) {
+      await open(page, width);
+      const shown = await page.evaluate(() =>
+        ["#page-block-8-left", "#page-block-8-right"].map(
+          (s) => getComputedStyle(document.querySelector(s)!).display !== "none",
+        ),
+      );
+      expect(shown, `${width}px`).toEqual([true, true]);
+    }
+  },
+);
+
+test(
+  "the mobile menu opens where live's does, with live's link weight",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, 390);
+    await page.locator("#navigation0-menuicon").check({ force: true });
+    // The menu button moves with a transition, so read it once it settles.
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          top: getComputedStyle(document.querySelector(".navigation0-menu")!).top,
+          weight: getComputedStyle(document.querySelector(".navigation0h-d .navigation0ullia")!)
+            .fontWeight,
+        })),
+      )
+      .toEqual({ top: "40px", weight: "400" });
+  },
+);
+
+test(
+  "keyboard focus shows, and the hidden menu toggle is no Tab stop",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, 1280);
+    expect(
+      await page.locator("#navigation0-menuicon").evaluate((e) => getComputedStyle(e).display),
+    ).toBe("none");
+    await page.locator("#page-block-8-right").focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    // The template's `transition150` animates the outline in from its initial
+    // `medium` black, so read it once it settles.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const e = document.activeElement!;
+          const cs = getComputedStyle(e);
+          return {
+            id: e.id,
+            style: cs.outlineStyle,
+            width: cs.outlineWidth,
+            color: cs.outlineColor,
+          };
+        }),
+      )
+      .toEqual({
+        id: "page-block-8-right",
+        style: "solid",
+        width: "2px",
+        // The Pointe's navy, #053a6c.
+        color: "rgb(5, 58, 108)",
+      });
+  },
+);
+
+test(
+  "the gallery with scripts holds the height it has without them (live's)",
+  { tag: "@smoke" },
+  async ({ browser }) => {
+    const height = async (javaScriptEnabled: boolean) => {
+      const context = await browser.newContext({
+        viewport: { width: 900, height: 900 },
+        javaScriptEnabled,
+      });
+      const page = await context.newPage();
+      await page.goto("/");
+      // With scripts, read once the carousel has set the track's height.
+      if (javaScriptEnabled)
+        await page.waitForFunction(
+          () =>
+            document.querySelector<HTMLElement>("#page-block-8 .caslider")!.style.minHeight !== "",
+        );
+      const h = await page.evaluate(
+        () => document.querySelector("#page-block-8")!.getBoundingClientRect().height,
+      );
+      await context.close();
+      return h;
+    };
+    expect(Math.abs((await height(true)) - (await height(false)))).toBeLessThan(0.5);
+  },
+);
+
+test("the gallery keeps one height whichever slide shows", { tag: "@smoke" }, async ({ page }) => {
+  for (const width of [390, 900]) {
+    await open(page, width);
+    const heights: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      heights.push(
+        await page.evaluate(
+          () => document.querySelector("#page-block-8")!.getBoundingClientRect().height,
+        ),
+      );
+      await page.locator("#page-block-8-right").dispatchEvent("click");
+      await page.waitForTimeout(700);
+    }
+    expect(
+      Math.max(...heights) - Math.min(...heights),
+      `heights at ${width}px`,
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
+test("the closed mobile bar's logo sits where live's does", { tag: "@smoke" }, async ({ page }) => {
+  // Live at 390px, 12-15: the logo's left edge at 36px.
+  await open(page, 390);
+  const left = await page.evaluate(
+    () => document.querySelector(".navigation0h-m .ib.img")!.getBoundingClientRect().left,
+  );
+  expect(Math.round(left)).toBe(36);
+});
+
+test(
+  "the lobby photo swaps to live's portrait crop at 600px and below",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Live (`data-swaps-600-media`): 7de92bb7…jpg at ≤600px, 8fc9d04c…png above.
+    const first = () =>
+      page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector("#page-block-4")!).backgroundImage.split(",")[0],
+      );
+    await open(page, 390);
+    expect(await first()).toContain("7de92bb7-f4d8-4464-9317-5a8b0965ffed");
+    await page.setViewportSize({ width: 601, height: 900 });
+    expect(await first()).toContain("8fc9d04c-543a-4ca9-8cf6-18cda24eb711");
+  },
+);

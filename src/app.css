@@ -13,13 +13,17 @@
   --color-white: white;
   --color-background: white;
 
-  /* Neutral placeholder palette — replace per project (docs/STARTER.md). Every
-     value is distinct on purpose so a forgotten token is visible, not silent. */
-  --color-light: #e5e7eb;
-  --color-primary: #111827;
-  --color-dark: #1f2937;
-  --color-secondary: #6b7280;
-  --color-accent: #2563eb;
+  /* The Pointe's palette, from live's stylesheet (matching/spec/capture):
+     primary is its navy (#053a6c, the body text and focus ring), secondary the
+     portfolio slate the map's legend chips and highlighted building use
+     (#52667e, as the Tower's), light live's page ground (rgb(237, 239, 244)).
+     The frozen home page paints from its own stylesheet; these reach the map
+     (src/lib/frozen-page/map-config.ts MAP_PAINT_TOKENS) and /privacy. */
+  --color-light: #edeff4;
+  --color-primary: #053a6c;
+  --color-dark: #4b4b6e;
+  --color-secondary: #52667e;
+  --color-accent: #053a6c;
 
   /* Tailwind 4.3 writes 13 of its palette entries with a `none` hue — every
      neutral, zinc-50 and mauve-50, e.g. neutral-900 is `oklch(20.5% 0 none)`.

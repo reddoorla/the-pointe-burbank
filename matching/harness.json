@@ -1,0 +1,29 @@
+{
+  "ref": "https://www.thepointeburbank.com",
+  "cand": "http://localhost:5173",
+  "matrix": [
+    1440,
+    900,
+    834,
+    390
+  ],
+  "threshold": 0.1,
+  "maxHeightDelta": 0.05,
+  "scrollPageTime": 250,
+  "refMark": "ea3c0e4e-aa87-4d1b-adaa-cb250234ec3c",
+  "candMark": "_app/immutable",
+  "selfHosts": [
+    "the-pointe-burbank.netlify.app"
+  ],
+  "pages": {
+    "home": {
+      "uid": "home",
+      "ref": "/",
+      "cand": "/",
+      "published": "/",
+      "anchors": [],
+      "spec": "home",
+      "group": "nav"
+    }
+  }
+}

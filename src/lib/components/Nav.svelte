@@ -117,89 +117,93 @@
   </nav>
 {:else}
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
-  <nav
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-8 py-4 backdrop-blur-sm"
-  >
-    <a href="/" class="flex items-center text-lg font-bold">
-      {#if logo}
-        <img
-          src={logo.url}
-          alt="Home"
-          class="h-8 w-auto"
-          style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
-        />
-      {:else}
-        Logo
-      {/if}
-    </a>
+  <nav class="fixed top-0 left-0 z-50 h-[100px] w-full bg-background">
+    <div
+      class="mx-auto flex h-full w-full max-w-[1280px] items-center justify-between px-5 md:px-[10px]"
+    >
+      <a href="/" class="flex items-center py-3 text-lg font-bold">
+        {#if logo}
+          <img
+            src={logo.url}
+            alt="Home"
+            class="block h-auto w-auto max-w-full"
+            style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
+          />
+        {:else}
+          Logo
+        {/if}
+      </a>
 
-    {#if items.length > 0}
-      <!-- Desktop: inline top items. An item with children is a disclosure —
+      {#if items.length > 0}
+        <!-- Desktop: inline top items. An item with children is a disclosure —
            click toggles it (aria-expanded), and hover/focus-within also reveal it
            for pointer/keyboard-tab users. Keyed by index: nav labels/hrefs aren't
            unique (two "" heading hrefs or repeated labels would collide and Svelte
            throws each_key_duplicate at hydration). -->
-      <ul class="hidden items-center gap-8 lg:flex">
-        {#each items as item, i (i)}
-          {#if item.children && item.children.length > 0}
-            <li class="group relative">
-              <button
-                type="button"
-                class="flex items-center gap-1"
-                aria-expanded={openDesktopIndex === i}
-                aria-controls="nav-dropdown-{i}"
-                onclick={() => (openDesktopIndex = openDesktopIndex === i ? null : i)}
-                onkeydown={(e) => {
-                  if (e.key === "Escape") openDesktopIndex = null;
-                }}
-              >
-                {item.label}
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
-              <ul
-                id="nav-dropdown-{i}"
-                class="absolute top-full left-0 flex min-w-48 flex-col gap-1 bg-background p-2 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
-                class:invisible={openDesktopIndex !== i}
-                class:opacity-0={openDesktopIndex !== i}
-              >
-                {#each item.children as child, ci (ci)}
-                  <li>
-                    {#if child.href}
-                      <a href={child.href} class="block px-3 py-2 hover:opacity-70">
-                        {child.label}
-                      </a>
-                    {:else}
-                      <span class="block px-3 py-2">{child.label}</span>
-                    {/if}
-                  </li>
-                {/each}
-              </ul>
-            </li>
-          {:else if item.href}
-            <li><a href={item.href}>{item.label}</a></li>
-          {:else}
-            <li><span>{item.label}</span></li>
-          {/if}
-        {/each}
-      </ul>
+        <ul class="hidden items-center gap-5 lg:flex">
+          {#each items as item, i (i)}
+            {#if item.children && item.children.length > 0}
+              <li class="group relative">
+                <button
+                  type="button"
+                  class="flex items-center gap-1 py-3.5"
+                  aria-expanded={openDesktopIndex === i}
+                  aria-controls="nav-dropdown-{i}"
+                  onclick={() => (openDesktopIndex = openDesktopIndex === i ? null : i)}
+                  onkeydown={(e) => {
+                    if (e.key === "Escape") openDesktopIndex = null;
+                  }}
+                >
+                  {item.label}
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+                <ul
+                  id="nav-dropdown-{i}"
+                  class="absolute top-full left-0 flex min-w-48 flex-col gap-1 bg-background p-2 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                  class:invisible={openDesktopIndex !== i}
+                  class:opacity-0={openDesktopIndex !== i}
+                >
+                  {#each item.children as child, ci (ci)}
+                    <li>
+                      {#if child.href}
+                        <a href={child.href} class="block px-3 py-2 hover:opacity-70">
+                          {child.label}
+                        </a>
+                      {:else}
+                        <span class="block px-3 py-2">{child.label}</span>
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
+              </li>
+            {:else if item.href}
+              <li>
+                <a href={item.href} class="py-3.5 font-light text-base text-dark">{item.label}</a>
+              </li>
+            {:else}
+              <li><span>{item.label}</span></li>
+            {/if}
+          {/each}
+        </ul>
 
-      {#if !isMenuOpen}
-        <button
-          bind:this={openButtonEl}
-          type="button"
-          class="group flex min-h-11 min-w-11 items-center justify-center lg:hidden"
-          onclick={openMenu}
-          aria-label="Open menu"
-          aria-expanded={isMenuOpen}
-          aria-controls={MENU_ID}
-          {...pressProps("trigger")}
-        >
-          <span class={ICON_GLYPH}>
-            <Menu size={24} />
-          </span>
-        </button>
+        {#if !isMenuOpen}
+          <button
+            bind:this={openButtonEl}
+            type="button"
+            class="group flex min-h-11 min-w-11 items-center justify-center lg:hidden"
+            onclick={openMenu}
+            aria-label="Open menu"
+            aria-expanded={isMenuOpen}
+            aria-controls={MENU_ID}
+            {...pressProps("trigger")}
+          >
+            <span class={ICON_GLYPH}>
+              <Menu size={24} />
+            </span>
+          </button>
+        {/if}
       {/if}
-    {/if}
+    </div>
   </nav>
 {/if}
 
@@ -241,23 +245,31 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 lg:hidden"
       transition:fade
       use:trapFocus={{ onEscape: closeMenu, restoreFocus: () => openButtonEl }}
     >
-      <button
-        type="button"
-        class="group absolute top-4 right-8 flex min-h-11 min-w-11 items-center justify-center"
-        onclick={closeMenu}
-        aria-label="Close menu"
-        aria-expanded={isMenuOpen}
-        aria-controls={MENU_ID}
-        {...pressProps("close")}
-      >
-        <span class={ICON_GLYPH}>
-          <X size={24} />
-        </span>
-      </button>
+      <!-- The bar's own width, container and height, so the Close lands on the trigger's box.
+           w-full, not w-screen: 100vw counts the stable scrollbar gutter that the bar's w-full does not. -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-[100px]">
+        <div
+          class="mx-auto flex h-full w-full max-w-[1280px] items-center justify-end px-5 md:px-[10px]"
+        >
+          <button
+            type="button"
+            class="group pointer-events-auto flex min-h-11 min-w-11 items-center justify-center"
+            onclick={closeMenu}
+            aria-label="Close menu"
+            aria-expanded={isMenuOpen}
+            aria-controls={MENU_ID}
+            {...pressProps("close")}
+          >
+            <span class={ICON_GLYPH}>
+              <X size={24} />
+            </span>
+          </button>
+        </div>
+      </div>
 
       {#each items as item, i (i)}
         {#if item.children && item.children.length > 0}
@@ -285,7 +297,7 @@
             {/if}
           </div>
         {:else if item.href}
-          <a href={item.href} class="px-4 py-3" onclick={closeMenu}>{item.label}</a>
+          <a href={item.href} class="px-4 py-3 font-normal" onclick={closeMenu}>{item.label}</a>
         {:else}
           <span class="px-4 py-3">{item.label}</span>
         {/if}
