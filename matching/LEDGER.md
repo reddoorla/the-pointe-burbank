@@ -118,3 +118,9 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   original and 500 on the rendition, so live shows nothing either).
 - [deviation] the Burbank Incentives PDF is re-hosted in Prismic (slot `s9.i2`,
   sha256 `0c26c407…`, 242,875 bytes), not linked on Blux's CDN.
+
+## 2026-12-15, the P5 gate on the merged build (P1-145, `main` at `65b42ef`)
+
+- [instrument] 2026-12-15 — the P5 gate ran with `"scrollPageTime": 250`. The header reads `page-diff — FAIL  (threshold=0.1, scroll-page-time=250ms x 80 steps)`. The run was `p5prod`, with page-diff from `reddoorla/claude-skills@c3a80da` and its own Playwright (1.62.1) swapped for the container's 1.63.0, because the pinned one wanted a browser build that isn't installed. `MATCH_CAND` was `https://the-pointe-burbank.netlify.app`, the production build of `65b42ef` (the brief's "final preview"), and the reference was `https://www.thepointeburbank.com`. 55 of 60 regions pass at 1440, 900, 834 and 390; the five that fail are the two floors below.
+- [floor] `page-block-14` (band 12, the Burbank Portfolio map and its tabs). mm 15.3%, 13.1%, 13.6% and 10.0% at 1440, 900, 834 and 390. The whole difference is the map canvas: this build draws OpenFreeMap tiles with the portfolio's pins (the map [patch] above), while live's retired Google `KmlLayer` draws an empty, zoomed-out coastal view. The tabs and the eight address cards below the map match.
+- [floor] `page-block-8` at 390 only (the gallery). mm 13.5%, dE 9.0. Same photo, same crop. At 390, live serves a 400px rendition (`d3syaxnfm3oj0e…/w:400/…`), which looks soft; this build serves the Prismic original, which looks sharp. It passes at 1440, 900 and 834 (mm ≤ 5.0%).
