@@ -25,7 +25,8 @@ export type PageClient = {
  *  Prismic's Content API only knows a type's fields once a document of that
  *  type is published, so until then `getByUID("page", …)` fails with a
  *  ParsingError "unexpected field 'my.page.uid'", even though the model has
- *  a uid. No document can match, so that is a 404 too. The match is on that
+ *  a uid. (It says the same when the type was never pushed at all.) No
+ *  document can match, so that is a 404 too. The match is on that
  *  exact field, so any other malformed query stays loud. (The Pointe serves its
  *  home from `frozen_page` and has no `page` documents; checked 2026-12-15.)
  *
