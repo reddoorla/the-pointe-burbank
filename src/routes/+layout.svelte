@@ -71,7 +71,7 @@
   <div class="flex flex-col min-h-screen">
     <Nav navLinks={page.data.navLinks} items={siteConfig.nav.items} logo={siteConfig.nav.logo} />
 
-    <main id="main-content" tabindex="-1" class="flex-1">
+    <main id="main-content" tabindex="-1" class="flex-1 pt-[100px]">
       {@render children?.()}
     </main>
 

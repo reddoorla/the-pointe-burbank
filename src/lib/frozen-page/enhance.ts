@@ -182,7 +182,10 @@ export const FROZEN_ENHANCE_CSS = [
   // so the logo sat 10px left and 4px low of live's in a 73px bar for live's
   // 64 (review round 2, lens 2).
   ".navigation0h-m .navigation0ullia{padding:20px;margin:0;display:block}.navigation0h-m .navigation0ulli{display:block;white-space:normal;list-style-type:none}",
-  "@media (max-width:800px){.navigation0h-d .navigation0ullia{font-weight:400;padding:20px;margin:0;border:0}.navigation0h-d .navigation0ulli{display:block;white-space:normal}}",
+  // display:block, as live's script makes them (`navigation0ullia-m`): each
+  // open-menu link is a full-width tap target, not its 88px of text (review
+  // round 1).
+  "@media (max-width:800px){.navigation0h-d .navigation0ullia{display:block;font-weight:400;padding:20px;margin:0;border:0}.navigation0h-d .navigation0ulli{display:block;white-space:normal}}",
   // Tailwind's preflight (`@layer base`) restyles every element the template's
   // CSS leaves to the browser: border-box sizing, a solid zero border, list
   // margins, link underlines, block images. Live has none of it. The order
@@ -217,6 +220,13 @@ export const FROZEN_ENHANCE_CSS = [
   //    sub-pixel layout (2.95vw was 0.56px over at 702), and is 22px from 772px
   //    up. Sized for that word: a longer one in this slot needs a smaller factor.
   "@media not all and (max-width:700px){#page-block-12-item-0-item-0 .text14{font-size:min(22px,2.85vw)}}",
+  // Blux's `data-media-padding` (LEDGER "[repair] media padding"): live's
+  // script draws such an image in an inner span inset by the padding, so the
+  // LEED badge (`0 0 40px 0`) is 108×68 at 1280, not 108×108, and the hero
+  // wordmark (`0 20px`) is 560 wide, not 600. A `::before` with the same inset
+  // draws it; the box keeps its size.
+  '[data-media-padding]{position:relative;background-size:0 0!important}[data-media-padding]::before{content:"";position:absolute;background-image:inherit;background-position:center;background-repeat:no-repeat;background-size:contain;pointer-events:none}',
+  '[data-media-padding="0 0 40px 0"]::before{inset:0 0 40px 0}[data-media-padding="0 20px 0 20px"]::before{inset:0 20px}',
   // Live swaps the hero and lobby photos for portrait files at 600px and below
   // (`data-swaps-600-media`; LEDGER "phone swaps"). The template puts each
   // file's URL in `--rd-hero-m` / `--rd-lobby-m` on its block; substitute drops

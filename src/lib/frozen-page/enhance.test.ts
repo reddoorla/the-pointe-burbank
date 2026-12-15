@@ -158,3 +158,14 @@ describe("the mobile menu button", () => {
     expect(fixMenuButton("<div>x</div>")).toBe("<div>x</div>");
   });
 });
+
+describe("Blux media padding", () => {
+  it("insets every padded image the template carries", () => {
+    const css = FROZEN_ENHANCE_CSS;
+    const values = [
+      ...new Set([...template.matchAll(/data-media-padding="([^"]+)"/g)].map((m) => m[1])),
+    ];
+    expect(values.length).toBeGreaterThan(0);
+    for (const v of values) expect(css, v).toContain(`[data-media-padding="${v}"]::before{inset:`);
+  });
+});

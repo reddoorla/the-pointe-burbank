@@ -78,6 +78,20 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   (`rewriteCfEmails`), the page title "The Pointe" (live: "The Pointe - The
   Pointe"), the favicon from live's own w:96 and w:192 renditions (100×100 and
   134×134).
+- [repair] media padding: Blux's `data-media-padding` insets an image inside
+  its box (live's script draws it in an inner span with that margin). Two
+  carry it: the LEED badge (`0 0 40px 0`) and the hero wordmark (`0 20px`).
+  The freeze drew both across the whole box: the badge 108×108 at 1280 against
+  live's 108×68 (76×76 against 76×36 at 900), the wordmark 600 wide against 560. A `::before` inset by the padding draws each; measured equal to live at
+  1280, 900 and 390 (review round 1, lens 2).
+- [repair] the open mobile menu's links are `display:block`, as live's script
+  makes them (`navigation0ullia-m`): 359px tap targets at 390, not 88px of
+  text. Same look in a screenshot (review round 1, lens 2).
+- [repair] /privacy: `<main>` clears the starter's fixed 100px nav
+  (`pt-[100px]`, as the Tower's layout has it; the copy had lost it), so the
+  "Privacy Policy" heading is no longer under the nav. The CSP no longer admits
+  Vimeo, which no page embeds, so /privacy no longer lists it (review round 1,
+  lens 2).
 - [repair] the spaces around the FIT Health Club link (`#page-block-6`, slots
   `s4.t0` to `s4.t2`): a Prismic paragraph keeps no edge space, so the run read
   "state-of-the-artFIT Health Clubwith". The template now holds the two spaces

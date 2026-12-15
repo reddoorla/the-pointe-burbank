@@ -149,7 +149,6 @@ const config = {
         "https://static.cdn.prismic.io",
         "https://prismic.io/prismic-toolbar/",
         "https://html2canvas.hertzen.com/dist/html2canvas.min.js",
-        "https://player.vimeo.com",
         // Svelte 5 server-renders `onload="this.__e=event"` (and onerror) on
         // every element carrying an attribute spread — i.e. every
         // `<img {...getImageProps(field)} />` the Prismic helpers produce.
@@ -202,11 +201,12 @@ const config = {
       // Prismic hosts non-image media (e.g. .mp4 assets) on
       // <repo>.cdn.prismic.io — first-party content, same origin family as
       // images.prismic.io already allowed under img-src.
-      "media-src": ["self", "https://*.vimeocdn.com", "https://*.prismic.io"],
+      // No Vimeo: the Pointe's film is a Prismic asset, and no page embeds a
+      // player (review round 1: /privacy named Vimeo because the CSP admitted it).
+      "media-src": ["self", "https://*.prismic.io"],
       "frame-src": [
         "self",
         `https://${prismicRepository}.prismic.io`,
-        "https://player.vimeo.com",
         // Cloudflare Turnstile renders its challenge in an iframe from this host.
         "https://challenges.cloudflare.com",
       ],

@@ -114,6 +114,39 @@ test(
         })),
       )
       .toEqual({ top: "40px", weight: "400" });
+    // Each link is a full-width tap target, as live's script makes it
+    // (review round 1: 88px of text, against live's 359).
+    const widths = await page.$$eval(".navigation0h-d .navigation0ullia", (links) =>
+      links.map((a) => Math.round(a.getBoundingClientRect().width)),
+    );
+    expect(widths.length).toBeGreaterThanOrEqual(4);
+    for (const w of widths) expect(w).toBeGreaterThan(300);
+  },
+);
+
+test(
+  "the LEED badge and hero wordmark sit inside live's media padding",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Live draws a `data-media-padding` image inset by the padding: at 1280 the
+    // badge is 108×68 in its 108×108 box and the wordmark 560 wide in 600.
+    await open(page, 1280);
+    const drawn = (sel: string) =>
+      page.locator(sel).evaluate((e) => {
+        const box = e.getBoundingClientRect();
+        const art = getComputedStyle(e, "::before");
+        return {
+          box: [Math.round(box.width), Math.round(box.height)],
+          art: [Math.round(parseFloat(art.width)), Math.round(parseFloat(art.height))],
+          ownImage: getComputedStyle(e).backgroundSize,
+        };
+      });
+    expect(await drawn('[data-media-padding="0 0 40px 0"]')).toEqual({
+      box: [108, 108],
+      art: [108, 68],
+      ownImage: "0px 0px",
+    });
+    expect((await drawn('[data-media-padding="0 20px 0 20px"]')).art[0]).toBe(560);
   },
 );
 

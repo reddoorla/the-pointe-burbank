@@ -86,7 +86,8 @@ describe("the starter itself", () => {
       newsletter: false,
       ga4: false,
       netlify: true,
-      vimeo: true,
+      // The film is a Prismic asset; the CSP admits no Vimeo host.
+      vimeo: false,
       youtube: false,
       googleFonts: false,
       adobeFonts: false,
