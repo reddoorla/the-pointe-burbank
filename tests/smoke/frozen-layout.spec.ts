@@ -1,3 +1,4 @@
+import { createClient } from "@prismicio/client";
 import { expect, test, type Page } from "@playwright/test";
 
 // The frozen home page's repairs to live's layout, checked as rendered
@@ -256,18 +257,34 @@ test(
   { tag: "@smoke" },
   async ({ page }) => {
     // Live (`data-swaps-600-media`), at ≤600px and above:
-    // hero  (#page-block-0) d773b6b0…jpg / a37733d6…jpg;
-    // lobby (#page-block-4) 7de92bb7…jpg / 8fc9d04c…png.
+    // hero  (#page-block-0) d773b6b0…jpg (slot h.i2m) / a37733d6…jpg (h.i2);
+    // lobby (#page-block-4) 7de92bb7…jpg (h.i4m) / 8fc9d04c…png (h.i4).
+    // Prismic names an uploaded asset after its title, not the live file name,
+    // so the expected images are the published document's own slot URLs
+    // (path only: the query carries imgix parameters).
+    const doc = await createClient("the-pointe-burbank").getByUID("frozen_page", "home");
+    const slots = (doc.data as { slots: Array<{ key: string; image?: { url?: string | null } }> })
+      .slots;
+    const path = (key: string) => {
+      const url = slots.find((s) => s.key === key)?.image?.url;
+      expect(url, `slot ${key} has an image`).toBeTruthy();
+      return new URL(url!).pathname;
+    };
+    const [hero, heroM, lobby, lobbyM] = ["h.i2", "h.i2m", "h.i4", "h.i4m"].map(path);
+    expect(new Set([hero, heroM, lobby, lobbyM]).size).toBe(4);
     const bg = (id: string) =>
-      page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).backgroundImage, id);
+      page.evaluate(
+        (sel) => decodeURI(getComputedStyle(document.querySelector(sel)!).backgroundImage),
+        id,
+      );
     await open(page, 390);
-    expect(await bg("#page-block-0")).toContain("d773b6b0-9be8-43b7-9d04-7ac656f3b2c9");
-    expect(await bg("#page-block-4")).toContain("7de92bb7-f4d8-4464-9317-5a8b0965ffed");
+    expect(await bg("#page-block-0")).toContain(decodeURI(heroM));
+    expect(await bg("#page-block-4")).toContain(decodeURI(lobbyM));
     // One image each, so a phone does not download the desktop photo as well.
-    expect(await bg("#page-block-0")).not.toContain("a37733d6");
-    expect(await bg("#page-block-4")).not.toContain("8fc9d04c");
+    expect(await bg("#page-block-0")).not.toContain(decodeURI(hero));
+    expect(await bg("#page-block-4")).not.toContain(decodeURI(lobby));
     await resize(page, 601);
-    expect(await bg("#page-block-0")).toContain("a37733d6-09cc-4c0c-be9f-e220770f2397");
-    expect(await bg("#page-block-4")).toContain("8fc9d04c-543a-4ca9-8cf6-18cda24eb711");
+    expect(await bg("#page-block-0")).toContain(decodeURI(hero));
+    expect(await bg("#page-block-4")).toContain(decodeURI(lobby));
   },
 );
