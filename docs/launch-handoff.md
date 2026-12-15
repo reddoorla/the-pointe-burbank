@@ -10,7 +10,7 @@ The home page `/` is the live page's own markup and stylesheet, frozen, with its
 
 - **Text is plain.** Bold, italics, links and lists typed into a slot are not shown, and a second paragraph joins the first. A slot left empty keeps its line (it renders as a blank line, as on live).
 - **Images:** the alt text is the image field's own; Prismic falls back to the media library's alt when it is empty. Some slots are always decorative, whatever their alt says: the stats panel's three icons and the LEED badge (`s2.i2`–`s2.i5`, each beside its own line of text) and the line patterns behind whole bands (`s0.i0`, `s0.i1`, `s3.i0`, `s5.i0`, `s7.i0`, `s9.i0`, `s9.i1`).
-- **The lobby photo has two slots.** `h.i4` is the photo above 600px wide; `h.i4m` is the portrait crop live shows on phones. Change both, or the phone keeps the old picture.
+- **The hero and lobby photos each have two slots.** `h.i2` and `h.i4` are the photos above 600px wide; `h.i2m` and `h.i4m` are the ones live shows on phones. Change both of a pair, or phones keep the old picture. The phone slot's alt text is not read out: the block keeps the wide photo's.
 - **Two media slots hold links, not images:** `s8.i2` is the film (a self-hosted MP4 in the media library) and `s9.i2` is the Burbank Incentives PDF. Each takes a URL in its "Media URL" field.
 - **Not editable in Prismic:** the two email addresses (the page writes both the address and its link from the template), the numbers the two phone links dial (`h.t8` and `h.t12` change only the number shown; see question 1), and every link target. Each is a code edit in `src/lib/frozen-page/frozen/home.html`.
 - A Prismic publish rebuilds the site through the Netlify build hook; the change is live a few minutes later.

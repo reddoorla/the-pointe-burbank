@@ -128,9 +128,13 @@ test(
   "the LEED badge and hero wordmark sit inside live's media padding",
   { tag: "@smoke" },
   async ({ page }) => {
-    // Live draws a `data-media-padding` image inset by the padding: at 1280 the
-    // badge is 108×68 in its 108×108 box and the wordmark 560 wide in 600.
-    await open(page, 1280);
+    // Live draws a `data-media-padding` image inset by the padding (measured on
+    // live, 12-15): badge box and drawn size, and the wordmark's drawn width.
+    const live = [
+      { width: 1280, badge: { box: [108, 108], art: [108, 68] }, word: 560 },
+      { width: 900, badge: { box: [76, 76], art: [76, 36] }, word: 560 },
+      { width: 390, badge: { box: [123, 123], art: [123, 83] }, word: 319 },
+    ];
     const drawn = (sel: string) =>
       page.locator(sel).evaluate((e) => {
         const box = e.getBoundingClientRect();
@@ -141,12 +145,17 @@ test(
           ownImage: getComputedStyle(e).backgroundSize,
         };
       });
-    expect(await drawn('[data-media-padding="0 0 40px 0"]')).toEqual({
-      box: [108, 108],
-      art: [108, 68],
-      ownImage: "0px 0px",
-    });
-    expect((await drawn('[data-media-padding="0 20px 0 20px"]')).art[0]).toBe(560);
+    for (const { width, badge, word } of live) {
+      await open(page, width);
+      expect(await drawn('[data-media-padding="0 0 40px 0"]'), `badge at ${width}`).toEqual({
+        ...badge,
+        ownImage: "0px 0px",
+      });
+      expect(
+        (await drawn('[data-media-padding="0 20px 0 20px"]')).art[0],
+        `wordmark at ${width}`,
+      ).toBe(word);
+    }
   },
 );
 
