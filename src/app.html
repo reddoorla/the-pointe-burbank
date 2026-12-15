@@ -2,8 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
-    <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.png" />
+    <!-- The Pointe's own icon, live's two renditions (matching/spec/capture/,
+         sha256 pinned in tests/smoke/favicon.spec.ts). The builder served its
+         w:96 and w:192 requests as 100 and 134 pixels, so those are the sizes. -->
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" sizes="100x100" />
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon-192.png" sizes="134x134" />
+    <link
+      rel="preload"
+      href="%sveltekit.assets%/fonts/google/montserrat-v31-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon-192.png" />
     <meta name="viewport" content="width=device-width" />
     <!-- The no-JS half of the scroll reveal's first-paint hidden state (app.css,
          `[data-reveal]`). With scripting off this style applies and every
