@@ -23,7 +23,7 @@ each kept one re-measured on the Pointe; the patches below are the only places
 the page is meant to differ from live. Probes are local production builds
 against https://www.thepointeburbank.com/ the same hour, in Chromium.
 
-- [patch] the map (`#burbank_map`, band 11) — drawn with MapLibre from the 8 KML
+- [patch] the map (`#burbank_map`, band 14) — drawn with MapLibre from the 8 KML
   layers (376 placemarks), the same Google My Map as the Tower's: the GeoJSON
   regenerated from this capture by `scripts/kmz-to-geojson.mjs` is byte-identical
   to the Tower's `static/maps/burbank/`. The Pointe is the highlighted placemark

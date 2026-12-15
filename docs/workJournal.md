@@ -826,16 +826,15 @@ On 12-14 the operator decided to serve every Worthe site as its live Blux page's
 - Live's phone-width photos for the hero and lobby, which the freeze had lost.
 - Blux's `data-media-padding` on the LEED badge and the wordmark: 108×68 inside 108×108, as on live.
 - The open mobile menu's links as full-width tap targets.
-- Two headings that overran their column at 701–726px.
 - The FIT Health Club link's spaces.
 - `/privacy`'s heading clear of the fixed nav.
 
-**Model delivery.** #4 pushed the starter's models. Its dry run listed 24 DELETES lines, 19 on `page` and one each on five slices (accordion, hero, lead_text, rich_text and text_columns); no document held data under them, and the operator said yes. It landed with CI red, on the belief that only the model push could fix the missing `uid`. That belief was wrong (the first correction above): the push was needed, but the 404s came back only with `loadPage`'s change.
+**Model delivery.** #4 pushed the starter's models. Its dry run listed 24 DELETES lines, 19 on `page` and one each on five slices (accordion, hero, lead_text, rich_text and text_columns); no document held data under them, and the operator said yes. It landed with CI red, on the belief that only the model push could fix the missing `uid`. That belief was wrong (the first correction above): the push was needed for the `frozen_page` type and the starter's models, not for the 404s, which came back only with `loadPage`'s change.
 
 **P5, on the production build of `65b42ef`:**
 
 - axe: 0 serious or critical issues on `/` and `/privacy` at 1440, 1280, 900 and 390. One moderate `heading-order` finding on `/`, which is live's markup.
-- No sideways scroll from 320 to 1440 (live overflows from 320 to 335).
+- No sideways scroll from 320 to 1440 (live overflows at 320 and 330, content 335px wide).
 - Lighthouse mobile, medians of 3, `*/.netlify/scripts/*` blocked, build vs live: Performance 98/86, Accessibility 98/83, Best practices 100/96. SEO is 58/92 because of `is-crawlable` (the netlify.app host's noindex); without it, 88/88. One build run failed with `NO_NAVSTART` and was re-run.
 - Matching gate: 51 of 56 regions pass. The two floors are in the LEDGER.
 - Editor proof: a release changed the hero headline, the operator published it, the change showed on the site (1:09pm PT), and a revert release was staged for the operator to publish.
