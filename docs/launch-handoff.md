@@ -33,6 +33,10 @@ The home page `/` is the live page's own markup and stylesheet, frozen, with its
 - **The display face needs no licence.** Blux served "ysxc" from its own Adobe Fonts kit; its name table identifies it as **Montserrat SemiBold**, under the SIL Open Font License. The rebuild self-hosts all its fonts (Scope One, Montserrat, Martel: all OFL), so nothing depends on Blux's kit or Google.
 - **The live site's analytics tag is dead.** Its only tag is `UA-67566170-3`, a Universal Analytics property Google shut down in 2024. The rebuild ships no analytics; a GA4 property is a launch decision.
 
+## Known limits of the build
+
+- **Four photo backgrounds that also hold text** (the hero `h.i2`, and the three gallery photos `s6.i0` to `s6.i2`) are named as images with `role="img"` and their alt text. Chromium still reads the text inside them (the "BURBANK" wordmark, the gallery captions). WebKit (Safari, VoiceOver) was not checked, and it may read only the image's name there. The fix is a separate labelled child element, but it would shift the template grids' `nth-child` counts, so it waits for a check in Safari. Review round 1 on PR #5, lens 1.
+
 ## DNS for batch 1 (the Tower, the Pointe, the Pinnacle)
 
 Not ours to change. Worthe IT makes these changes in Cloudflare (the zone is on `kara.ns.cloudflare.com` and `nero.ns.cloudflare.com`), asked by the operator through Tim. No agent sends the request.
