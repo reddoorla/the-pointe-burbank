@@ -133,7 +133,7 @@ Page colour `#053a6c` (`.page0,a`), page ground `#edeff4` (`<body>` inline,
 - Band 0 `#page-block-0` `.blocks2`, photo `a37733d6-09cc-4c0c-be9f-e220770f2397.jpg`
   `cover`, `right center`, inline `min-height:100vh`; centred content
   (`valignmiddle`, container `padding:0 4%`): wordmark `b035b800…png` 600 wide
-  (ratio 11.9192%; `data-media-padding="0 20px"`, so drawn 560 wide, 319 at 390) and `div.text13` `Burbank`, inline `padding:10px 0 0; color:#fff`.
+  (ratio 11.9192%; `data-media-padding="0 20px 0 20px"`, so drawn 560 wide, 319 at 390) and `div.text13` `Burbank`, inline `padding:10px 0 0; color:#fff`.
   `≤600` live swaps the photo for `d773b6b0-9be8-43b7-9d04-7ac656f3b2c9.jpg`
   (`data-swaps-600-media`).
 - Measured: 900 at every width (`100vh`).
