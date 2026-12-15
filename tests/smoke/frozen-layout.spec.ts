@@ -253,7 +253,7 @@ test("the closed mobile bar's logo sits where live's does", { tag: "@smoke" }, a
 });
 
 test(
-  "the hero and lobby photos swap to live's phone files at 600px and below",
+  "the hero and lobby photos swap to their phone slots' files at 600px and below",
   { tag: "@smoke" },
   async ({ page }) => {
     // Live (`data-swaps-600-media`), at ≤600px and above:
@@ -261,7 +261,9 @@ test(
     // lobby (#page-block-4) 7de92bb7…jpg (h.i4m) / 8fc9d04c…png (h.i4).
     // Prismic names an uploaded asset after its title, not the live file name,
     // so the expected images are the published document's own slot URLs
-    // (path only: the query carries imgix parameters).
+    // (path only: the query carries imgix parameters). That those slots hold
+    // live's files is pinned by seed-frozen-home.test.ts "binds live's two
+    // phone-width photos".
     const doc = await createClient("the-pointe-burbank").getByUID("frozen_page", "home");
     const slots = (doc.data as { slots: Array<{ key: string; image?: { url?: string | null } }> })
       .slots;
