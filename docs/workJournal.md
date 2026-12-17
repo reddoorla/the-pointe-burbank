@@ -847,7 +847,7 @@ On 12-14 the operator decided to serve every Worthe site as its live Blux page's
 
 **Not run.** Two mutations, putting a Blux CDN URL in the build and restoring `/contact`, were refused by the session's permission check. The tests that guard them are green.
 
-## 2026-12-17 — A backslash or control character in a uid answers 404, not 500 (P1-145 backslash sweep)
+## 2026-12-17 — A backslash or control character in a uid answers 404, not 500 (P1-145, #7)
 
 `/foo%5C` and `/foo%0A` answered 500 on production while a plain miss answered 404 (probed 2026-12-16, 4:03pm PT). `@prismicio/client` escapes `"` but not `\` when it builds a query, so uid `foo\` threw a ParsingError, and the loader rethrows anything that is not a miss. `loadPage` now answers 404 before it queries when the uid holds a backslash or a `\p{Cc}` control character, the guard from reddoorla/reddoor-starter#262 (squash `17bd9a9`). No Prismic uid can hold either, so nothing real is turned away.
 
