@@ -846,3 +846,11 @@ On 12-14 the operator decided to serve every Worthe site as its live Blux page's
 - An editor starting `s4.t2` with a comma would read "Club , with", because the FIT link's spaces live in the template, as on live (the operator: keep them there).
 
 **Not run.** Two mutations, putting a Blux CDN URL in the build and restoring `/contact`, were refused by the session's permission check. The tests that guard them are green.
+
+## 2026-12-17 — A backslash or control character in a uid answers 404, not 500 (P1-145, #7)
+
+`/foo%5C` and `/foo%0A` answered 500 on production while a plain miss answered 404 (probed 2026-12-16, 4:03pm PT). `@prismicio/client` escapes `"` but not `\` when it builds a query, so uid `foo\` threw a ParsingError, and the loader rethrows anything that is not a miss. `loadPage` now answers 404 before it queries when the uid holds a backslash or a `\p{Cc}` control character, the guard from reddoorla/reddoor-starter#262 (squash `17bd9a9`). No Prismic uid can hold either, so nothing real is turned away.
+
+The new test went red with the guard removed (one failure, the others passing). `pnpm verify` passed: 745 unit tests and 48 `@smoke`. The a11y step first failed for want of the Playwright build this repo pins; after `pnpm exec playwright install chromium` it and the unit tests were rerun and passed.
+
+This repo has no `staging`, so the fix lands on `main` and deploys to production.
