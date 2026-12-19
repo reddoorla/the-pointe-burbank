@@ -854,3 +854,7 @@ On 12-14 the operator decided to serve every Worthe site as its live Blux page's
 The new test went red with the guard removed (one failure, the others passing). `pnpm verify` passed: 745 unit tests and 48 `@smoke`. The a11y step first failed for want of the Playwright build this repo pins; after `pnpm exec playwright install chromium` it and the unit tests were rerun and passed.
 
 This repo has no `staging`, so the fix lands on `main` and deploys to production.
+
+## 2026-12-19 — The privacy page's Turnstile clause keeps its space ("your message and is used", not "messageand")
+
+Ported from reddoorla/reddoor-starter#263. Svelte 5 trims whitespace at a block's edge, so the line break between `{#if s.turnstile}` and "and" vanished, and with Turnstile on a visitor read "goes to Reddoor with your messageand is used to confirm the form came from a real browser". "message" now sits inside both branches, so the space is inside a text node; the lawyer's wording is otherwise unchanged. The starter's test came with it: it asserts the full phrase with Turnstile on and off, and it fails on the old page (1 of 15 or 16).
