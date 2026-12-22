@@ -858,3 +858,15 @@ This repo has no `staging`, so the fix lands on `main` and deploys to production
 ## 2026-12-19 — The privacy page's Turnstile clause keeps its space ("your message and is used", not "messageand")
 
 Ported from reddoorla/reddoor-starter#263. Svelte 5 trims whitespace at a block's edge, so the line break between `{#if s.turnstile}` and "and" vanished, and with Turnstile on a visitor read "goes to Reddoor with your messageand is used to confirm the form came from a real browser". "message" now sits inside both branches, so the space is inside a text node; the lawyer's wording is otherwise unchanged. The starter's test came with it: it asserts the full phrase with Turnstile on and off, and it fails on the old page (1 of 15 or 16).
+
+## 2026-12-22 — The Incentives PDF opens in a new tab, and the section links go by name (#13)
+
+Two of Nicole's sign-off notes. "Burbank Incentives" now opens in a new tab. The link's address is a Prismic slot value, so the rule is in code and matches any link to a PDF: a new file in that slot behaves the same, and no content changed. The menu now reads `#vision`, `#amenities`, `#burbank` and `#contact`, by the same repair as the Pinnacle's (reddoorla/the-pinnacle#24); her note named the Pinnacle, and the operator widened it to every TBP mirror. The bands and the footer keep their own ids, so old links still land.
+
+**Belief corrected.** The brief counted two "Burbank Incentives" links on the page. There is one: the second match was the slot value in the page's hydration data.
+
+**Measured on the preview.** Every click lands the band's top at 100px, the bar's bottom, at 1280, 900 and 390; Contact Us stops where the page ends. The PDF opens in a second tab and the page stays put.
+
+**Found and not fixed.** Opening a section link directly, instead of clicking it, can land low: at 390 × 844 the Burbank section's top was at 214px or lower, not 100, in 6 of 8 production loads and 6 of 8 preview loads (#14). Production's old `#page-block-N` links do the same, so it is not from this change. The cause is not proven; something above the section probably changes height after the browser has aimed its scroll.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe section names), because one session did all the sites.

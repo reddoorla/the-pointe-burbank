@@ -69,7 +69,7 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   menu button show a 2px ring in the Pointe's navy `#053a6c` (live's arrows set
   `outline:none`); the desktop-hidden menu checkbox leaves the tab order; the
   menu toggle is named "Menu".
-- [patch] in-page nav — the PoC's hrefs (`#page-block-1`, `-5`, `-8`,
+- [patch] in-page nav (by name since 12-22: see named sections) — the PoC's hrefs (`#page-block-1`, `-5`, `-8`,
   `#footer0`) work without scripts. Clicked at 1280 they land where live's
   script-driven `/#1 /#5 /#8 /#11` do (900, 4513, 7492); "Contact Us" lands at
   the page's foot on both (14169 live, 14196 here: the footer's added Privacy

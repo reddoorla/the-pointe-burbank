@@ -307,7 +307,8 @@ test(
   },
 );
 
-// Untagged: it measures boxes, so it is scaffold tier.
+// Untagged: it measures boxes, so it is scaffold tier. Contact Us is left out:
+// its target is the footer, and the page can end before that reaches the bar.
 test("each section link lands its section clear of the bar", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1280, 900, 390]) {

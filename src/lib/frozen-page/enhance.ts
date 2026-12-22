@@ -197,7 +197,7 @@ export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
   '[id^="page-block-"]{scroll-margin-top:100px}',
   // The section names' targets (nameSectionAnchors): empty and out of flow,
-  // with the same scroll margin as the bands they sit in.
+  // with the bands' scroll margin.
   ".rd-anchor{position:absolute;width:0;height:0;overflow:hidden;scroll-margin-top:100px}",
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px. Live has neither: the gutter narrowed every column by 15px
