@@ -6,6 +6,7 @@ import {
   FROZEN_ENHANCE_CSS,
   markMainLandmark,
   fixMenuButton,
+  openPdfsInNewTab,
   PORTFOLIO_LINK_NAME,
   SELF_HOSTED_FONTS,
 } from "./enhance";
@@ -107,9 +108,75 @@ describe("the Pointe's render-time patches, on the committed template", () => {
     );
   });
 
+  it("links each section by name, and each name lands in its own band (Nicole, 12-22)", () => {
+    const slots = new Map([
+      ["h.t1", { text: "Vision" }],
+      ["h.t2", { text: "Amenities" }],
+      ["h.t3", { text: "Burbank" }],
+      ["h.t4", { text: "Contact Us" }],
+    ]);
+    const doc = new DOMParser().parseFromString(
+      enhanceFrozenHtml(substitute(template, slots)),
+      "text/html",
+    );
+    const links = [...doc.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
+    for (const [text, name, band] of [
+      ["Vision", "vision", "page-block-1"],
+      ["Amenities", "amenities", "page-block-5"],
+      ["Burbank", "burbank", "page-block-8"],
+    ] as const) {
+      const link = links.find((a) => a.textContent?.trim() === text);
+      expect(link?.getAttribute("href"), text).toBe(`#${name}`);
+      const targets = doc.querySelectorAll(`[id="${name}"]`);
+      expect(targets.length, `#${name}`).toBe(1);
+      expect(targets[0]!.closest('[id^="page-block-"]')?.id, `#${name}`).toBe(band);
+      // An old link still lands: the band keeps the id the freeze gave it.
+      expect(doc.querySelectorAll(`[id="${band}"]`).length, `#${band}`).toBe(1);
+    }
+    expect(links.filter((a) => /^#page-block-\d+$/.test(a.getAttribute("href")!))).toEqual([]);
+    // Contact Us goes to the footer, by name too.
+    const contact = links.find((a) => a.textContent?.trim() === "Contact Us");
+    expect(contact?.getAttribute("href")).toBe("#contact");
+    expect(doc.querySelectorAll('[id="contact"]').length).toBe(1);
+    expect(doc.getElementById("contact")?.closest("footer")?.id).toBe("footer0");
+  });
+
   it("links the privacy policy from the footer", () => {
     const links = [...page().querySelectorAll<HTMLAnchorElement>("footer a")];
     expect(links.map((a) => a.getAttribute("href"))).toContain("/privacy");
+  });
+
+  it("opens the Burbank Incentives PDF in a new tab (Nicole, 12-22)", () => {
+    const pdf = "https://the-pointe-burbank.cdn.prismic.io/x/Burbank-Incentives.pdf";
+    const slots = new Map([
+      ["s9.i2", { url: pdf }],
+      ["s9.t3", { text: "Burbank Incentives" }],
+    ]);
+    const doc = new DOMParser().parseFromString(
+      enhanceFrozenHtml(substitute(template, slots)),
+      "text/html",
+    );
+    const links = [...doc.querySelectorAll("a")].filter(
+      (a) => a.textContent?.trim() === "Burbank Incentives",
+    );
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.getAttribute("href")).toBe(pdf);
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener");
+    }
+  });
+
+  it("leaves a link that is not a PDF, or that names its own target, alone", () => {
+    for (const link of [
+      '<a class="x" href="/privacy">Privacy</a>',
+      '<a href="https://x.test/a.pdf.html">x</a>',
+      '<a href="https://x.test/a.pdf" target="_self">x</a>',
+    ])
+      expect(openPdfsInNewTab(link)).toBe(link);
+    expect(openPdfsInNewTab('<a href="https://x.test/A.PDF?v=1">x</a>')).toContain(
+      'target="_blank" rel="noopener"',
+    );
   });
 
   it("turns the email links into working mailto links", () => {

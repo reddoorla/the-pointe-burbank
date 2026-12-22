@@ -40,7 +40,7 @@ for (const width of [1280, 390]) {
 }
 
 test(
-  "the Burbank Incentives link is there, and not on a Blux host",
+  "the Burbank Incentives link is there, opens in a new tab, and is not on a Blux host",
   {
     tag: "@smoke",
   },
@@ -54,5 +54,8 @@ test(
     expect(hrefs, "the PDF link").toHaveLength(1);
     expect(hrefs[0]).toMatch(/^https:\/\/[\w-]+\.cdn\.prismic\.io\//);
     expect(hrefs[0]).not.toContain("cloudfront.net");
+    const link = page.getByRole("link", { name: "Burbank Incentives" });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener");
   },
 );
