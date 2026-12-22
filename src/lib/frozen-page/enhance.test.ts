@@ -108,6 +108,33 @@ describe("the Pointe's render-time patches, on the committed template", () => {
     );
   });
 
+  it("links each section by name, and each name lands in its own band (Nicole, 12-22)", () => {
+    const slots = new Map([
+      ["h.t1", { text: "Vision" }],
+      ["h.t2", { text: "Amenities" }],
+      ["h.t3", { text: "Burbank" }],
+    ]);
+    const doc = new DOMParser().parseFromString(
+      enhanceFrozenHtml(substitute(template, slots)),
+      "text/html",
+    );
+    const links = [...doc.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
+    for (const [text, name, band] of [
+      ["Vision", "vision", "page-block-1"],
+      ["Amenities", "amenities", "page-block-5"],
+      ["Burbank", "burbank", "page-block-8"],
+    ] as const) {
+      const link = links.find((a) => a.textContent?.trim() === text);
+      expect(link?.getAttribute("href"), text).toBe(`#${name}`);
+      const targets = doc.querySelectorAll(`[id="${name}"]`);
+      expect(targets.length, `#${name}`).toBe(1);
+      expect(targets[0]!.closest('[id^="page-block-"]')?.id, `#${name}`).toBe(band);
+      // An old link still lands: the band keeps the id the freeze gave it.
+      expect(doc.querySelectorAll(`[id="${band}"]`).length, `#${band}`).toBe(1);
+    }
+    expect(links.filter((a) => /^#page-block-\d+$/.test(a.getAttribute("href")!))).toEqual([]);
+  });
+
   it("links the privacy policy from the footer", () => {
     const links = [...page().querySelectorAll<HTMLAnchorElement>("footer a")];
     expect(links.map((a) => a.getAttribute("href"))).toContain("/privacy");

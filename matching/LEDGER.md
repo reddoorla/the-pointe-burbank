@@ -74,6 +74,7 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   script-driven `/#1 /#5 /#8 /#11` do (900, 4513, 7492); "Contact Us" lands at
   the page's foot on both (14169 live, 14196 here: the footer's added Privacy
   line makes the page 27px taller).
+- [patch] named sections (Nicole, 12-22: name the page blocks so the URL reads like "/amenities") — `nameSectionAnchors` points the menu's links to `page-block-1`, `page-block-5`, `page-block-8` at `#vision`, `#amenities`, `#burbank`, each an empty span just inside its band. The bands keep their own ids, so the frozen stylesheet still matches and old `#page-block-N` links still land.
 - [patch] privacy link in the footer, Cloudflare emails decoded at render
   (`rewriteCfEmails`), the page title "The Pointe" (live: "The Pointe - The
   Pointe"), the favicon from live's own w:96 and w:192 renditions (100×100 and
@@ -120,7 +121,7 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   sha256 `0c26c407…`, 242,875 bytes), not linked on Blux's CDN.
 - [patch] PDF links (Nicole, 12-22: "'Burbank Incentives' link to go to a new
   tab") — live opens the PDF in the same tab; `openPdfsInNewTab` gives any link
-  to a PDF `target="_blank" rel="noopener"`.
+  to a PDF `target="_blank" rel="noopener"`, unless it names its own target.
 
 ## 2026-12-15, the P5 gate on the merged build (P1-145, `main` at `65b42ef`)
 

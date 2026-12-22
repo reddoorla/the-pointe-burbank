@@ -290,3 +290,45 @@ test(
     expect(await bg("#page-block-4")).toContain(decodeURI(lobby));
   },
 );
+
+test(
+  "the section links name their sections, without scripts",
+  { tag: "@smoke" },
+  async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    for (const name of ["vision", "amenities", "burbank"]) {
+      await expect(page.locator(`nav a[href="#${name}"]`), name).not.toHaveCount(0);
+      await expect(page.locator(`#${name}`), name).toHaveCount(1);
+    }
+    await expect(page.locator("a[href^='#page-block-']")).toHaveCount(0);
+    await context.close();
+  },
+);
+
+// Untagged: it measures boxes, so it is scaffold tier.
+test("each section link lands its section clear of the bar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [1280, 900, 390]) {
+    for (const [name, band] of [
+      ["vision", "page-block-1"],
+      ["amenities", "page-block-5"],
+      ["burbank", "page-block-8"],
+    ] as const) {
+      await open(page, width);
+      await page.locator(`a[href="#${name}"]`).first().dispatchEvent("click");
+      await expect
+        .poll(
+          () =>
+            page.evaluate((id) => {
+              const top = document.getElementById(id)!.getBoundingClientRect().top;
+              const bar = document.querySelector("#navigation0")!.getBoundingClientRect().bottom;
+              return top - bar >= -1 && top - bar < 80;
+            }, band),
+          { message: `#${name} at ${width}px` },
+        )
+        .toBe(true);
+    }
+  }
+});

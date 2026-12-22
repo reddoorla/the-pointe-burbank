@@ -135,6 +135,33 @@ export function openPdfsInNewTab(html: string): string {
   );
 }
 
+/** The sections the menu links to, by the menu's own words. */
+const SECTION_NAMES: Readonly<Record<string, string>> = {
+  "page-block-1": "vision",
+  "page-block-5": "amenities",
+  "page-block-8": "burbank",
+};
+
+/**
+ * Every link to a named section uses its name, so the address reads
+ * `/#amenities` and not `/#page-block-5` (Nicole, 12-22; the same repair as
+ * the Pinnacle's, reddoorla/the-pinnacle#24). The name's target is an empty
+ * span just inside the band. The band keeps its id, so its stylesheet rules
+ * still match and an old `#page-block-5` link still lands. LEDGER "[patch]
+ * named sections".
+ */
+export function nameSectionAnchors(html: string): string {
+  return html
+    .replace(/href="#(page-block-\d+)"/g, (link, id: string) => {
+      const name = SECTION_NAMES[id];
+      return name ? `href="#${name}"` : link;
+    })
+    .replace(/<[a-z]+\b[^>]*\bid="(page-block-\d+)"[^>]*>/g, (tag, id: string) => {
+      const name = SECTION_NAMES[id];
+      return name ? `${tag}<span id="${name}" class="rd-anchor" aria-hidden="true"></span>` : tag;
+    });
+}
+
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   rewriteCfEmails,
@@ -143,6 +170,7 @@ const REPAIRS: ReadonlyArray<(html: string) => string> = [
   nameMenuToggle,
   namePortfolioLink,
   addPrivacyLink,
+  nameSectionAnchors,
   openPdfsInNewTab,
   markMainLandmark,
 ];
@@ -166,6 +194,9 @@ export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-wait{opacity:0!important;transform:translateY(18px)!important;transition:none!important}",
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
   '[id^="page-block-"]{scroll-margin-top:100px}',
+  // The section names' targets (nameSectionAnchors): empty and out of flow,
+  // with the same scroll margin as the bands they sit in.
+  ".rd-anchor{position:absolute;width:0;height:0;overflow:hidden;scroll-margin-top:100px}",
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px. Live has neither: the gutter narrowed every column by 15px
   // where scrollbars overlay (the matching gate's 834 run wrapped band 9's
