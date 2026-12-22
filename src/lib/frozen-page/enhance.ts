@@ -2,6 +2,8 @@
 // matching ledger ("2026-12-14, the frozen home page"). The committed
 // artifact stays byte-faithful to the freeze; these run on every render.
 
+import { GLIDE_CLASS } from "./glide";
+
 /**
  * Decode one Cloudflare email-protection payload: first hex byte is the XOR
  * key, the rest are the address's chars.
@@ -190,7 +192,8 @@ export function enhanceFrozenHtml(html: string): string {
  *   intersection. No-JS and reduced-motion users keep the force-visible page.
  * - `scroll-margin-top`: anchor targets clear the fixed nav — 100px,
  *   matching the original's measured landing gap exactly.
- * - `scroll-behavior`: smooth native anchor scrolling, motion-gated.
+ * - `scroll-behavior`: smooth native anchor scrolling, motion-gated, and only
+ *   once the page has loaded (glide.ts).
  */
 export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-wait{opacity:0!important;transform:translateY(18px)!important;transition:none!important}",
@@ -246,7 +249,10 @@ export const FROZEN_ENHANCE_CSS = [
   // which is Montserrat SemiBold. Without this face they fell back to the
   // system sans-serif. Same self-hosted file as Montserrat (static/fonts/google/).
   '@font-face{font-family:ysxc;font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/google/montserrat-v31-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2") format("woff2")}',
-  "@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}",
+  // A link opened straight to a section jumps; later clicks glide (glide.ts).
+  // The first rule beats the starter's smooth `html` rule in `@layer base`.
+  "html{scroll-behavior:auto}",
+  `@media (prefers-reduced-motion:no-preference){html.${GLIDE_CLASS}{scroll-behavior:smooth}}`,
   // Map legend plus/minus glyph: the live CSS centers the horizontal bar at
   // 50% of the chip but hardcodes the vertical bar at top:10px (and the active
   // collapse at 17px) — correct only for a 34px chip, so the cross sits
