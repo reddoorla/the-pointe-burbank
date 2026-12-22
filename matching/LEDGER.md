@@ -118,6 +118,9 @@ against https://www.thepointeburbank.com/ the same hour, in Chromium.
   original and 500 on the rendition, so live shows nothing either).
 - [deviation] the Burbank Incentives PDF is re-hosted in Prismic (slot `s9.i2`,
   sha256 `0c26c407…`, 242,875 bytes), not linked on Blux's CDN.
+- [patch] PDF links (Nicole, 12-22: "'Burbank Incentives' link to go to a new
+  tab") — live opens the PDF in the same tab; `openPdfsInNewTab` gives any link
+  to a PDF `target="_blank" rel="noopener"`.
 
 ## 2026-12-15, the P5 gate on the merged build (P1-145, `main` at `65b42ef`)
 

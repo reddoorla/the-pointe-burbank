@@ -122,6 +122,19 @@ export function selfHostFonts(html: string): string {
   );
 }
 
+/**
+ * A link to a PDF opens in a new tab, so the visitor keeps the page (Nicole,
+ * 12-22: the "Burbank Incentives" link). Matched by the file, since the link's
+ * address is a slot value: another PDF put in that slot behaves the same. A
+ * link that names its own target is left alone. LEDGER "[patch] PDF links".
+ */
+export function openPdfsInNewTab(html: string): string {
+  return html.replace(
+    /<a\b(?![^>]*\starget=)([^>]*\shref="[^"]*\.pdf(?:[?#][^"]*)?"[^>]*)>/gi,
+    '<a$1 target="_blank" rel="noopener">',
+  );
+}
+
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   rewriteCfEmails,
@@ -130,6 +143,7 @@ const REPAIRS: ReadonlyArray<(html: string) => string> = [
   nameMenuToggle,
   namePortfolioLink,
   addPrivacyLink,
+  openPdfsInNewTab,
   markMainLandmark,
 ];
 
