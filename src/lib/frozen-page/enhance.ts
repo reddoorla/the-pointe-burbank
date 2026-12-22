@@ -135,11 +135,13 @@ export function openPdfsInNewTab(html: string): string {
   );
 }
 
-/** The sections the menu links to, by the menu's own words. */
+/** The sections the menu links to, by the menu's own words. `footer0` is
+ * where Contact Us goes; "contact" is FIT Health Club's word for that link. */
 const SECTION_NAMES: Readonly<Record<string, string>> = {
   "page-block-1": "vision",
   "page-block-5": "amenities",
   "page-block-8": "burbank",
+  footer0: "contact",
 };
 
 /**
@@ -152,11 +154,11 @@ const SECTION_NAMES: Readonly<Record<string, string>> = {
  */
 export function nameSectionAnchors(html: string): string {
   return html
-    .replace(/href="#(page-block-\d+)"/g, (link, id: string) => {
+    .replace(/href="#(page-block-\d+|footer0)"/g, (link, id: string) => {
       const name = SECTION_NAMES[id];
       return name ? `href="#${name}"` : link;
     })
-    .replace(/<[a-z]+\b[^>]*\bid="(page-block-\d+)"[^>]*>/g, (tag, id: string) => {
+    .replace(/<[a-z]+\b[^>]*\bid="(page-block-\d+|footer0)"[^>]*>/g, (tag, id: string) => {
       const name = SECTION_NAMES[id];
       return name ? `${tag}<span id="${name}" class="rd-anchor" aria-hidden="true"></span>` : tag;
     });

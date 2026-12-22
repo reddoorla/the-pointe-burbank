@@ -298,7 +298,7 @@ test(
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/");
-    for (const name of ["vision", "amenities", "burbank"]) {
+    for (const name of ["vision", "amenities", "burbank", "contact"]) {
       await expect(page.locator(`nav a[href="#${name}"]`), name).not.toHaveCount(0);
       await expect(page.locator(`#${name}`), name).toHaveCount(1);
     }

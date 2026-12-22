@@ -113,6 +113,7 @@ describe("the Pointe's render-time patches, on the committed template", () => {
       ["h.t1", { text: "Vision" }],
       ["h.t2", { text: "Amenities" }],
       ["h.t3", { text: "Burbank" }],
+      ["h.t4", { text: "Contact Us" }],
     ]);
     const doc = new DOMParser().parseFromString(
       enhanceFrozenHtml(substitute(template, slots)),
@@ -133,6 +134,11 @@ describe("the Pointe's render-time patches, on the committed template", () => {
       expect(doc.querySelectorAll(`[id="${band}"]`).length, `#${band}`).toBe(1);
     }
     expect(links.filter((a) => /^#page-block-\d+$/.test(a.getAttribute("href")!))).toEqual([]);
+    // Contact Us goes to the footer, by name too.
+    const contact = links.find((a) => a.textContent?.trim() === "Contact Us");
+    expect(contact?.getAttribute("href")).toBe("#contact");
+    expect(doc.querySelectorAll('[id="contact"]').length).toBe(1);
+    expect(doc.getElementById("contact")?.closest("footer")?.id).toBe("footer0");
   });
 
   it("links the privacy policy from the footer", () => {
