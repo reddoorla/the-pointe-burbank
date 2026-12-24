@@ -892,3 +892,11 @@ The sitemap asked Prismic only for `page` documents, but the live pages are `fro
 On the production build answered as `https://thepointeburbank.com`, with Google intercepted, the loader was requested once per load at 1280, 900 and 390 with no CSP refusal, and never on localhost. The control, with the loader host stripped from the CSP, failed as it should (run on reddoorla/the-pointe-burbank).
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22), because one session did all six sites.
+
+## 2026-12-24 — `@reddoorla/maintenance` 0.122.0 to 0.126.0 (#11)
+
+The first weekly run that lands the held maintenance bumps, because they had waited on a person who never came and shared fixes reach a site only through this package. The bump changes no code this site ships: the published `client`, `images`, `forms/prismic` and `configs/svelte` files are byte-identical between the two versions. What it brings is in CI: since 0.123.0 the a11y audit fails text the same colour as its ground.
+
+**Measured on the deploy preview against production**, at 1280, 900 and 390, on `/` and `/privacy`, with Google's analytics hosts blocked: every built asset has the same hashed name, and the full-page screenshots differ by at most 0.001% of pixels (a second production load differs from the first by up to 1.045%, so that is noise). An altered preview, run as a control, read 0.58% or more.
+
+Evidence and changelog notes: reddoorla/reddoor-workspace `briefs/2026-12-24-review-workers/evidence/07/`. Usage: recorded in the home base entry for this session, because one session did several repos.
