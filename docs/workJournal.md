@@ -900,3 +900,7 @@ The first weekly run that lands the held maintenance bumps, because they had wai
 **Measured on the deploy preview against production**, at 1280, 900 and 390, on `/` and `/privacy`, with Google's analytics hosts blocked: every built asset has the same hashed name, and the full-page screenshots differ by at most 0.001% of pixels (a second production load differs from the first by up to 1.045%, so that is noise). An altered preview, run as a control, read 0.58% or more.
 
 Evidence and changelog notes: reddoorla/reddoor-workspace `briefs/2026-12-24-review-workers/evidence/07/`. Usage: recorded in the home base entry for this session, because one session did several repos.
+
+## 2026-12-26 — `/api/preview` answers 400, not 500, to a backslash (`claude/issue-cleanup-16`, into `main`)
+
+Closes #8. No Prismic id holds a backslash or a control character, and `@prismicio/client` does not escape `\` in its query, so Prismic refused it and nothing caught that. The issue had read it from the code; reddoorla/the-burbank-portfolio, which has the same route, answers 500 to it on production. The test is `loadPage`'s own. A good id with a bad token still answers 500, on purpose: `server.test.ts` holds that a failed lookup fails.
