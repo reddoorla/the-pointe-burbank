@@ -45,4 +45,21 @@ describe("GET /api/preview", () => {
       } as never),
     ).rejects.toThrow("expired token");
   });
+
+  it.each(["foo%5C", "%5C", "foo%0A", "foo%00"])(
+    "answers 400 to a documentId no Prismic id can be (%s), without asking Prismic",
+    async (documentId) => {
+      resolvePreviewURL.mockClear();
+      await expect(
+        GET({
+          fetch: globalThis.fetch,
+          request: new Request(
+            `https://example.com/api/preview?token=abc&documentId=${documentId}`,
+          ),
+          cookies: { set: vi.fn() },
+        } as never),
+      ).rejects.toMatchObject({ status: 400 });
+      expect(resolvePreviewURL).not.toHaveBeenCalled();
+    },
+  );
 });
