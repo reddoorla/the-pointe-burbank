@@ -1,5 +1,5 @@
 import { createClient } from "@prismicio/client";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // The frozen home page's repairs to live's layout, checked as rendered
 // (src/lib/frozen-page/enhance.ts FROZEN_ENHANCE_CSS; matching/LEDGER.md has
@@ -142,6 +142,9 @@ test("the mobile menu opens where live's does, with live's link weight", async (
       })),
     )
     .toEqual({ top: "40px", weight: "400" });
+  // Each link is a full-width row, as live's (359px there).
+  for (const link of await page.locator(".navigation0h-d .navigation0ullia").all())
+    expect(await link.evaluate((a) => a.getBoundingClientRect().width)).toBeGreaterThan(300);
 });
 
 test("the LEED badge and hero wordmark sit inside live's media padding", async ({ page }) => {
@@ -175,6 +178,15 @@ test("the LEED badge and hero wordmark sit inside live's media padding", async (
   }
 });
 
+// What could show focus on a button: a visible outline, or a shadow. Compared
+// with the button at rest, so a shadow it always wears does not count.
+const ring = (button: Locator) =>
+  button.evaluate((el) => {
+    const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(el);
+    const outlined = outlineStyle !== "none" && parseFloat(outlineWidth) > 0;
+    return `${outlined ? outlineWidth : "none"} / ${boxShadow}`;
+  });
+
 test(
   "keyboard focus shows, and the hidden menu toggle is no Tab stop",
   { tag: "@smoke" },
@@ -183,17 +195,13 @@ test(
     expect(
       await page.locator("#navigation0-menuicon").evaluate((e) => getComputedStyle(e).display),
     ).toBe("none");
-    await page.locator("#page-block-8-right").focus();
+    const arrow = page.locator("#page-block-8-right");
+    const atRest = await ring(arrow);
+    await arrow.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    await expect(page.locator("#page-block-8-right")).toBeFocused();
-    // An outline or a ring drawn as a shadow: either shows where focus is.
-    const ringed = () =>
-      page.evaluate(() => {
-        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(document.activeElement!);
-        return (outlineStyle !== "none" && parseFloat(outlineWidth) > 0) || boxShadow !== "none";
-      });
-    await expect.poll(ringed).toBe(true);
+    await expect(arrow).toBeFocused();
+    await expect.poll(() => ring(arrow)).not.toBe(atRest);
   },
 );
 
