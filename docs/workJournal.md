@@ -925,3 +925,17 @@ measured right, and Media Studios has no slider.
 The review found an older leak beside it: leaving the page in the middle of a
 fade left a timer re-arming every 600ms for good. It stops now once the slider
 is off the page.
+
+## 2027-01-01: A merge gate without live's pixel values (`fix/gate-without-live-pixels`)
+
+`frozen-layout.spec.ts` held live's measured design numbers under `@smoke`, so
+a deliberate design change would have blocked a merge. Those tests stay,
+untagged, in the scaffold suite. The gate keeps what a visitor would notice
+broken on any design: the mobile menu opens, its links are easy to tap and it
+closes again; the gallery steps through its slides and back; keyboard focus
+shows.
+
+Each was seen red against a build broken for it. The focus test first stayed
+green, and the mutation was the suspect, not the test: an `outline:none` added
+elsewhere did not win over the site's own rule. With the two `:focus-visible`
+outlines themselves set to `none`, the test fails.

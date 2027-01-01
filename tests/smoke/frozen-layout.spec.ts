@@ -5,13 +5,16 @@ import { expect, test, type Page } from "@playwright/test";
 // (src/lib/frozen-page/enhance.ts FROZEN_ENHANCE_CSS; matching/LEDGER.md has
 // each one's measurement against live). Each assertion is the visible outcome,
 // not the rule's text, so a rule that is present but outranked still fails.
+//
+// The tests that hold live's own numbers (an offset, a weight, a colour) are
+// untagged: they were written to match live, and a design change may move them.
 
 async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
 }
 
-test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, async ({ page }) => {
+test("the starter's base styles stay off the frozen page", async ({ page }) => {
   await open(page, 1280);
   const got = await page.evaluate(() => {
     const html = getComputedStyle(document.documentElement);
@@ -100,65 +103,73 @@ test(
 );
 
 test(
-  "the mobile menu opens where live's does, with live's link weight",
+  "the mobile menu opens, its links are easy to tap, and it closes again",
   { tag: "@smoke" },
   async ({ page }) => {
     await open(page, 390);
-    await page.locator("#navigation0-menuicon").check({ force: true });
-    // The menu button moves with a transition, so read it once it settles.
-    await expect
-      .poll(() =>
-        page.evaluate(() => ({
-          top: getComputedStyle(document.querySelector(".navigation0-menu")!).top,
-          weight: getComputedStyle(document.querySelector(".navigation0h-d .navigation0ullia")!)
-            .fontWeight,
-        })),
-      )
-      .toEqual({ top: "40px", weight: "400" });
-    // Each link is a full-width tap target, as live's script makes it
-    // (review round 1: 88px of text, against live's 359).
-    const widths = await page.$$eval(".navigation0h-d .navigation0ullia", (links) =>
-      links.map((a) => Math.round(a.getBoundingClientRect().width)),
-    );
-    expect(widths.length).toBeGreaterThanOrEqual(4);
-    for (const w of widths) expect(w).toBeGreaterThan(300);
+    const links = page.locator(".navigation0h-d .navigation0ullia");
+    const button = page.locator('label[for="navigation0-menuicon"]');
+    await expect(links.first()).not.toBeInViewport();
+    await button.click();
+    expect(await links.count()).toBeGreaterThanOrEqual(4);
+    for (const link of await links.all()) {
+      await expect(link).toBeInViewport();
+      // Wider than half the screen, so a tap beside the word still lands
+      // (review round 1: 88px of text, against live's 359).
+      await expect
+        .poll(() => link.evaluate((a) => a.getBoundingClientRect().width / window.innerWidth))
+        .toBeGreaterThan(0.5);
+    }
+    await button.click();
+    await expect(links.first()).not.toBeInViewport();
   },
 );
 
-test(
-  "the LEED badge and hero wordmark sit inside live's media padding",
-  { tag: "@smoke" },
-  async ({ page }) => {
-    // Live draws a `data-media-padding` image inset by the padding (measured on
-    // live, 12-15): badge box and drawn size, and the wordmark's drawn width.
-    const live = [
-      { width: 1280, badge: { box: [108, 108], art: [108, 68] }, word: 560 },
-      { width: 900, badge: { box: [76, 76], art: [76, 36] }, word: 560 },
-      { width: 390, badge: { box: [123, 123], art: [123, 83] }, word: 319 },
-    ];
-    const drawn = (sel: string) =>
-      page.locator(sel).evaluate((e) => {
-        const box = e.getBoundingClientRect();
-        const art = getComputedStyle(e, "::before");
-        return {
-          box: [Math.round(box.width), Math.round(box.height)],
-          art: [Math.round(parseFloat(art.width)), Math.round(parseFloat(art.height))],
-          ownImage: getComputedStyle(e).backgroundSize,
-        };
-      });
-    for (const { width, badge, word } of live) {
-      await open(page, width);
-      expect(await drawn('[data-media-padding="0 0 40px 0"]'), `badge at ${width}`).toEqual({
-        ...badge,
-        ownImage: "0px 0px",
-      });
-      expect(
-        (await drawn('[data-media-padding="0 20px 0 20px"]')).art[0],
-        `wordmark at ${width}`,
-      ).toBe(word);
-    }
-  },
-);
+test("the mobile menu opens where live's does, with live's link weight", async ({ page }) => {
+  await open(page, 390);
+  await page.locator("#navigation0-menuicon").check({ force: true });
+  // The menu button moves with a transition, so read it once it settles.
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        top: getComputedStyle(document.querySelector(".navigation0-menu")!).top,
+        weight: getComputedStyle(document.querySelector(".navigation0h-d .navigation0ullia")!)
+          .fontWeight,
+      })),
+    )
+    .toEqual({ top: "40px", weight: "400" });
+});
+
+test("the LEED badge and hero wordmark sit inside live's media padding", async ({ page }) => {
+  // Live draws a `data-media-padding` image inset by the padding (measured on
+  // live, 12-15): badge box and drawn size, and the wordmark's drawn width.
+  const live = [
+    { width: 1280, badge: { box: [108, 108], art: [108, 68] }, word: 560 },
+    { width: 900, badge: { box: [76, 76], art: [76, 36] }, word: 560 },
+    { width: 390, badge: { box: [123, 123], art: [123, 83] }, word: 319 },
+  ];
+  const drawn = (sel: string) =>
+    page.locator(sel).evaluate((e) => {
+      const box = e.getBoundingClientRect();
+      const art = getComputedStyle(e, "::before");
+      return {
+        box: [Math.round(box.width), Math.round(box.height)],
+        art: [Math.round(parseFloat(art.width)), Math.round(parseFloat(art.height))],
+        ownImage: getComputedStyle(e).backgroundSize,
+      };
+    });
+  for (const { width, badge, word } of live) {
+    await open(page, width);
+    expect(await drawn('[data-media-padding="0 0 40px 0"]'), `badge at ${width}`).toEqual({
+      ...badge,
+      ownImage: "0px 0px",
+    });
+    expect(
+      (await drawn('[data-media-padding="0 20px 0 20px"]')).art[0],
+      `wordmark at ${width}`,
+    ).toBe(word);
+  }
+});
 
 test(
   "keyboard focus shows, and the hidden menu toggle is no Tab stop",
@@ -171,30 +182,44 @@ test(
     await page.locator("#page-block-8-right").focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    // The template's `transition150` animates the outline in from its initial
-    // `medium` black, so read it once it settles.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const e = document.activeElement!;
-          const cs = getComputedStyle(e);
-          return {
-            id: e.id,
-            style: cs.outlineStyle,
-            width: cs.outlineWidth,
-            color: cs.outlineColor,
-          };
-        }),
-      )
-      .toEqual({
-        id: "page-block-8-right",
-        style: "solid",
-        width: "2px",
-        // The Pointe's navy, #053a6c.
-        color: "rgb(5, 58, 108)",
+    await expect(page.locator("#page-block-8-right")).toBeFocused();
+    const outlined = () =>
+      page.evaluate(() => {
+        const { outlineStyle, outlineWidth } = getComputedStyle(document.activeElement!);
+        return outlineStyle !== "none" && parseFloat(outlineWidth) > 0;
       });
+    await expect.poll(outlined).toBe(true);
   },
 );
+
+test("the focus outline is 2px solid, in The Pointe's navy", async ({ page }) => {
+  await open(page, 1280);
+  await page.locator("#page-block-8-right").focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  // The template's `transition150` animates the outline in from its initial
+  // `medium` black, so read it once it settles.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const e = document.activeElement!;
+        const cs = getComputedStyle(e);
+        return {
+          id: e.id,
+          style: cs.outlineStyle,
+          width: cs.outlineWidth,
+          color: cs.outlineColor,
+        };
+      }),
+    )
+    .toEqual({
+      id: "page-block-8-right",
+      style: "solid",
+      width: "2px",
+      // The Pointe's navy, #053a6c.
+      color: "rgb(5, 58, 108)",
+    });
+});
 
 test(
   "the gallery with scripts holds the height it has without them (live's)",
@@ -223,7 +248,32 @@ test(
   },
 );
 
-test("the gallery keeps one height whichever slide shows", { tag: "@smoke" }, async ({ page }) => {
+test(
+  "the gallery steps through its slides and back to the first",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    const track = page.locator("#page-block-8 .caslider");
+    const shown = () =>
+      track.evaluate((el) =>
+        [...el.children]
+          .map((slide, i) => (getComputedStyle(slide).display === "none" ? -1 : i))
+          .filter((i) => i >= 0),
+      );
+    for (const width of [390, 1280]) {
+      await open(page, width);
+      await expect(track).toHaveAttribute("aria-roledescription", "carousel");
+      const n = await track.evaluate((el) => el.children.length);
+      expect(n).toBeGreaterThan(1);
+      for (let i = 0; i < n; i++) {
+        await expect.poll(shown, `slide ${i} at ${width}px`).toEqual([i]);
+        await page.locator("#page-block-8-right").dispatchEvent("click");
+      }
+      await expect.poll(shown, `back to the first at ${width}px`).toEqual([0]);
+    }
+  },
+);
+
+test("the gallery keeps one height whichever slide shows", async ({ page }) => {
   for (const width of [390, 900]) {
     await open(page, width);
     const heights: number[] = [];
@@ -243,7 +293,7 @@ test("the gallery keeps one height whichever slide shows", { tag: "@smoke" }, as
   }
 });
 
-test("the closed mobile bar's logo sits where live's does", { tag: "@smoke" }, async ({ page }) => {
+test("the closed mobile bar's logo sits where live's does", async ({ page }) => {
   // Live at 390px, 12-15: the logo's left edge at 36px.
   await open(page, 390);
   const left = await page.evaluate(
