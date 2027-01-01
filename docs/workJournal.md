@@ -936,6 +936,6 @@ closes again; the gallery steps through its slides and back; keyboard focus
 shows.
 
 Each was seen red against a build broken for it. The focus test first stayed
-green, and the mutation was the suspect, not the test: an `outline:none` added
-elsewhere did not win over the site's own rule. With the two `:focus-visible`
-outlines themselves set to `none`, the test fails.
+green under an `outline:none` injected beside the site's own rules, probably
+because it did not win over them. With the two `:focus-visible` outlines
+themselves set to `none`, the test fails.
