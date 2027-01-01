@@ -111,6 +111,10 @@ test(
     const button = page.locator('label[for="navigation0-menuicon"]');
     await expect(links.first()).not.toBeInViewport();
     await button.click();
+    // The close button stays with the header, not adrift over the page.
+    await expect
+      .poll(() => button.evaluate((el) => el.getBoundingClientRect().bottom / window.innerHeight))
+      .toBeLessThan(0.25);
     await expect(links).not.toHaveCount(0);
     for (const link of await links.all()) {
       await expect(link).toBeInViewport();
@@ -178,13 +182,28 @@ test("the LEED badge and hero wordmark sit inside live's media padding", async (
   }
 });
 
-// What could show focus on a button: a visible outline, or a shadow. Compared
-// with the button at rest, so a shadow it always wears does not count.
+// What a visitor could see of a button's focus ring: the outline and shadow
+// colours that stand out from white by 3:1 (WCAG 1.4.11), once any transition
+// has ended. A white ring alone would vanish on a light ground.
 const ring = (button: Locator) =>
-  button.evaluate((el) => {
-    const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(el);
-    const outlined = outlineStyle !== "none" && parseFloat(outlineWidth) > 0;
-    return `${outlined ? outlineWidth : "none"} / ${boxShadow}`;
+  button.evaluate(async (el) => {
+    const cs = getComputedStyle(el);
+    void cs.outlineColor;
+    await Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {})));
+    const outlined = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+    const colours = [
+      ...(outlined ? [cs.outlineColor] : []),
+      ...(cs.boxShadow.match(/rgba?\([^)]+\)/g) ?? []),
+    ];
+    return colours
+      .filter((colour) => {
+        const [r = 0, g = 0, b = 0, alpha = 1] = colour.match(/[\d.]+/g)!.map(Number);
+        const [lr, lg, lb] = [r, g, b].map((v) =>
+          v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        ) as [number, number, number];
+        return alpha > 0.5 && 1.05 / (0.2126 * lr + 0.7152 * lg + 0.0722 * lb + 0.05) >= 3;
+      })
+      .join(" ");
   });
 
 test(
@@ -201,7 +220,10 @@ test(
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     await expect(arrow).toBeFocused();
-    await expect.poll(() => ring(arrow)).not.toBe(atRest);
+    const focused = await ring(arrow);
+    expect(focused).not.toBe("");
+    // Compared with the button at rest, so a shadow it always wears does not count.
+    expect(focused).not.toBe(atRest);
   },
 );
 

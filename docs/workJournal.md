@@ -941,3 +941,5 @@ Each was seen red against a build broken for it. The focus test first stayed
 green under an `outline:none` injected beside the site's own rules, probably
 because it did not win over them. With the two `:focus-visible` outlines
 themselves set to `none`, the test fails.
+
+**The focus check was too easy, and is tighter now (2027-01-01).** The review of reddoorla/the-tower-burbank#47 found that it accepted any change of outline or shadow, so a white ring alone passed, and that vanishes on a light ground. It now waits for the transition to end and asks for a ring colour that stands out from white by 3:1. The menu test also asks that the close button stays in the top quarter of the screen. Both were broken on purpose and seen red.
