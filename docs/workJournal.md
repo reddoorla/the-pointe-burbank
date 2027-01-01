@@ -943,3 +943,5 @@ because it did not win over them. With the two `:focus-visible` outlines
 themselves set to `none`, the test fails.
 
 **The focus check was too easy, and is tighter now (2027-01-01).** The review of reddoorla/the-tower-burbank#47 found that it accepted any change of outline or shadow, so a white ring alone passed, and that vanishes on a light ground. It now waits for the transition to end and asks for a ring colour that stands out from white by 3:1. The menu test also asks that the close button stays in the top quarter of the screen. Both were broken on purpose and seen red.
+
+**vitest 4 to 5 (2027-01-01).** The same 92 files and 780 tests run and pass on 4.1.12 and 5.1.2, with no config or test change (reddoorla/reddoor-maintenance#1949).
