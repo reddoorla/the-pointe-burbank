@@ -904,3 +904,24 @@ Evidence and changelog notes: reddoorla/reddoor-workspace `briefs/2026-12-24-rev
 ## 2026-12-26 — `/api/preview` answers 400, not 500, to a backslash (`claude/issue-cleanup-16`, into `main`)
 
 Closes #8. No Prismic id holds a backslash or a control character, and `@prismicio/client` does not escape `\` in its query, so Prismic refused it and nothing caught that. The issue had read it from the code; reddoorla/the-burbank-portfolio, which has the same route, answers 500 to it on production. The test is `loadPage`'s own. A good id with a bad token still answers 500, on purpose: `server.test.ts` holds that a failed lookup fails.
+
+## 2026-12-30: `@reddoorla/maintenance` 0.126.0 to 0.127.0 and the slider height for reduced motion (`fix/tools-0.127-and-slider-height`)
+
+0.127.0 puts a time limit on the Prismic read behind a contact form's reply
+wording, so a hung read can no longer lose a message. No form here calls
+`src/lib/server/reply-copy.ts` today, so nothing was at risk; it now passes the
+read's `params` on, as the starters do, so the first form that does is safe, and
+its new test holds that. The built pages are the same as before the bump
+(1 of 1, ignoring hashes).
+
+The slider: for a visitor with reduced motion, turning a phone or widening the
+window from 390 to 1280 left it at the old window's height, 675px where a fresh
+load gives 640px (measured live on 12-30). Under reduced motion every element
+has a 0.01ms transition, so a size read inside the resize is still the old one.
+The height is now read again a frame later, as on The Tower. Of the sister
+sites only this one had the fault: The Pinnacle and The Burbank Portfolio
+measured right, and Media Studios has no slider.
+
+The review found an older leak beside it: leaving the page in the middle of a
+fade left a timer re-arming every 600ms for good. It stops now once the slider
+is off the page.

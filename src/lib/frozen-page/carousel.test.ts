@@ -532,6 +532,43 @@ describe("live's autoplay", () => {
   });
 });
 
+describe("the track's height after a resize", () => {
+  it("is measured again on the next frame, when a reduced-motion visitor's layout has caught up", async () => {
+    // app.css gives everything a 0.01ms transition under reduced motion, so
+    // inside the resize event the slides still have the old window's sizes.
+    // The first animation frame after it is still that frame.
+    let height = 640;
+    const track = document.querySelector<HTMLElement>(".caslider")!;
+    vi.spyOn(track, "getBoundingClientRect").mockImplementation(() => ({ height }) as DOMRect);
+    const cleanup = hydrateCarousels();
+    expect(track.style.minHeight).toBe("640px");
+
+    requestAnimationFrame(() => requestAnimationFrame(() => (height = 675)));
+    window.dispatchEvent(new Event("resize"));
+    await vi.advanceTimersByTimeAsync(40);
+    expect(track.style.minHeight).toBe("675px");
+
+    window.dispatchEvent(new Event("resize"));
+    cleanup();
+    height = 900;
+    await vi.advanceTimersByTimeAsync(40);
+    expect(track.style.minHeight, "nothing measured after the page is left").toBe("675px");
+  });
+
+  it("stops waiting for a fade once the page is left in the middle of one", async () => {
+    const track = document.querySelector<HTMLElement>(".caslider")!;
+    const cleanup = hydrateCarousels();
+    click("page-block-8-right");
+    await vi.advanceTimersByTimeAsync(20);
+    window.dispatchEvent(new Event("resize"));
+    await vi.advanceTimersByTimeAsync(40);
+    cleanup();
+    track.remove();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
 describe("the artifact the hydration depends on", () => {
   // The Pointe's one filled live slider: the gallery band's three slides
   // (`#page-block-8`), with its two arrow buttons. If a re-freeze renames

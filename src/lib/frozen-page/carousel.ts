@@ -87,6 +87,9 @@ export const FADE_MS = 500;
  * slide pinned to the track's current height (review round 3).
  */
 export function holdTallest(track: HTMLElement, slides: HTMLElement[]): void {
+  // Left mid-fade, the slide stays lifted for good, so the wait below would
+  // never end and would keep the old page in memory.
+  if (!track.isConnected) return;
   if (slides.some((el) => el.style.position === "absolute")) {
     setTimeout(() => holdTallest(track, slides), 600);
     return;
@@ -517,9 +520,28 @@ export function hydrateCarousels(
     show(s, s.at);
     holdTallest(track, slides);
     // A slide's height follows the width its text wraps at.
-    const onResize = () => holdTallest(track, slides);
+    // Under reduced motion app.css gives everything a 0.01ms transition, and one
+    // that starts with the resize still reports the old window's sizes until
+    // the next frame: measured only here, this slider stayed 675px tall for 640
+    // after 390 to 1280. So it is measured again a frame later.
+    let frame = 0;
+    let left = false;
+    const onResize = () => {
+      // The webfonts can arrive after the page is left.
+      if (left) return;
+      holdTallest(track, slides);
+      cancelAnimationFrame(frame);
+      // The first callback runs in the resize's own frame, the second in the next.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => holdTallest(track, slides));
+      });
+    };
     window.addEventListener("resize", onResize);
-    cleanups.push(() => window.removeEventListener("resize", onResize));
+    cleanups.push(() => {
+      left = true;
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(frame);
+    });
     // And on the webfont: it swaps in late on a slow line, and the slides'
     // text rewraps (review round 3).
     void document.fonts?.ready.then(onResize);
