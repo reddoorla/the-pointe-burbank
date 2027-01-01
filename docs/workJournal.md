@@ -932,8 +932,10 @@ is off the page.
 a deliberate design change would have blocked a merge. Those tests stay,
 untagged, in the scaffold suite. The gate keeps what a visitor would notice
 broken on any design: the mobile menu opens, its links are easy to tap and it
-closes again; the gallery steps through its slides and back; keyboard focus
-shows.
+closes again; the gallery steps through its slides and back at one height;
+keyboard focus shows, as an outline or a ring. The review took out two numbers
+still in the gate: a menu link had to be wider than half the screen, and there
+had to be four.
 
 Each was seen red against a build broken for it. The focus test first stayed
 green under an `outline:none` injected beside the site's own rules, probably
