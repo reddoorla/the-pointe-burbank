@@ -904,3 +904,44 @@ Evidence and changelog notes: reddoorla/reddoor-workspace `briefs/2026-12-24-rev
 ## 2026-12-26 — `/api/preview` answers 400, not 500, to a backslash (`claude/issue-cleanup-16`, into `main`)
 
 Closes #8. No Prismic id holds a backslash or a control character, and `@prismicio/client` does not escape `\` in its query, so Prismic refused it and nothing caught that. The issue had read it from the code; reddoorla/the-burbank-portfolio, which has the same route, answers 500 to it on production. The test is `loadPage`'s own. A good id with a bad token still answers 500, on purpose: `server.test.ts` holds that a failed lookup fails.
+
+## 2026-12-30: `@reddoorla/maintenance` 0.126.0 to 0.127.0 and the slider height for reduced motion (`fix/tools-0.127-and-slider-height`)
+
+0.127.0 puts a time limit on the Prismic read behind a contact form's reply
+wording, so a hung read can no longer lose a message. No form here calls
+`src/lib/server/reply-copy.ts` today, so nothing was at risk; it now passes the
+read's `params` on, as the starters do, so the first form that does is safe, and
+its new test holds that. The built pages are the same as before the bump
+(1 of 1, ignoring hashes).
+
+The slider: for a visitor with reduced motion, turning a phone or widening the
+window from 390 to 1280 left it at the old window's height, 675px where a fresh
+load gives 640px (measured live on 12-30). Under reduced motion every element
+has a 0.01ms transition, so a size read inside the resize is still the old one.
+The height is now read again a frame later, as on The Tower. Of the sister
+sites only this one had the fault: The Pinnacle and The Burbank Portfolio
+measured right, and Media Studios has no slider.
+
+The review found an older leak beside it: leaving the page in the middle of a
+fade left a timer re-arming every 600ms for good. It stops now once the slider
+is off the page.
+
+## 2027-01-01: A merge gate without live's pixel values (`fix/gate-without-live-pixels`)
+
+`frozen-layout.spec.ts` held live's measured design numbers under `@smoke`, so
+a deliberate design change would have blocked a merge. Those tests stay,
+untagged, in the scaffold suite. The gate keeps what a visitor would notice
+broken on any design: the mobile menu opens, its links are easy to tap and it
+closes again; the gallery steps through its slides and back at one height;
+keyboard focus shows, as an outline or a ring. The review took out two numbers
+still in the gate: a menu link had to be wider than half the screen, and there
+had to be four.
+
+Each was seen red against a build broken for it. The focus test first stayed
+green under an `outline:none` injected beside the site's own rules, probably
+because it did not win over them. With the two `:focus-visible` outlines
+themselves set to `none`, the test fails.
+
+**The focus check was too easy, and is tighter now (2027-01-01).** The review of reddoorla/the-tower-burbank#47 found that it accepted any change of outline or shadow, so a white ring alone passed, and that vanishes on a light ground. It now waits for the transition to end and asks for a ring colour that stands out from white by 3:1. The menu test also asks that the close button stays in the top quarter of the screen. Both were broken on purpose and seen red.
+
+**vitest 4 to 5 (2027-01-01).** The same 92 files and 780 tests run and pass on 4.1.12 and 5.1.2, with no config or test change (reddoorla/reddoor-maintenance#1949).
